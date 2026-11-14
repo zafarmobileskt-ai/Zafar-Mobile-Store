@@ -17,6 +17,7 @@ import { ImeiLookupModal } from './components/ImeiLookupModal';
 import { BackupExportModal } from './components/BackupExportModal';
 import { InstallAppModal } from './components/InstallAppModal';
 import { PoliceCertificateModal } from './components/PoliceCertificateModal';
+import { PurchaseVoucherModal } from './components/PurchaseVoucherModal';
 import { CustomerDetailModal } from './components/CustomerDetailModal';
 import { AddEditCustomerModal } from './components/AddEditCustomerModal';
 import { AddLedgerEntryModal } from './components/AddLedgerEntryModal';
@@ -26,6 +27,7 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { LoginModal } from './components/LoginModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { VoiceAssistantModal } from './components/VoiceAssistantModal';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 const ShopContent: React.FC = () => {
   const { 
@@ -94,6 +96,7 @@ const ShopContent: React.FC = () => {
       <BackupExportModal />
       <InstallAppModal />
       <PoliceCertificateModal />
+      <PurchaseVoucherModal />
       <CustomerDetailModal />
       <AddEditCustomerModal 
         isOpen={isAddCustomerModalOpen}
@@ -114,12 +117,14 @@ const ShopContent: React.FC = () => {
 
 export default function App() {
   return (
-    <ThemeLanguageProvider>
-      <AuthProvider>
-        <ShopProvider>
-          <ShopContent />
-        </ShopProvider>
-      </AuthProvider>
-    </ThemeLanguageProvider>
+    <ErrorBoundary>
+      <ThemeLanguageProvider>
+        <AuthProvider>
+          <ShopProvider>
+            <ShopContent />
+          </ShopProvider>
+        </AuthProvider>
+      </ThemeLanguageProvider>
+    </ErrorBoundary>
   );
 }

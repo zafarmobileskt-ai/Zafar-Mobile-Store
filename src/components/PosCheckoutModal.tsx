@@ -54,6 +54,7 @@ export const PosCheckoutModal: React.FC = () => {
   const [paymentMethod, setPaymentMethod] = useState<'Cash' | 'Bank Transfer' | 'Debit/Credit Card' | 'Split Payment' | 'Trade-In Balance'>('Cash');
   const [soldBy, setSoldBy] = useState<string>(settings.ownerName || 'Staff');
   const [notes, setNotes] = useState<string>('');
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Credit / Khata options
   const [paymentType, setPaymentType] = useState<'full' | 'partial' | 'credit'>('full');
@@ -104,6 +105,7 @@ export const PosCheckoutModal: React.FC = () => {
     setTradeInImei('');
     setTradeInValue(0);
     setSaleDate(new Date().toISOString().split('T')[0]);
+    setFormError(null);
   };
 
   // When selectedDeviceForSale changes or modal opens
@@ -170,16 +172,17 @@ export const PosCheckoutModal: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     if (!activeDevice) {
-      alert('Please select a device in stock to sell.');
+      setFormError('Please select a device in stock to sell.');
       return;
     }
     if (!customerName.trim() || !customerPhone.trim()) {
-      alert('Customer Name and Phone Number are required for the invoice & warranty.');
+      setFormError('Customer Name and Phone Number are required for the invoice & warranty.');
       return;
     }
     if (isTradeIn && !tradeInImei.trim()) {
-      alert('Please enter the IMEI of the trade-in phone for legal compliance.');
+      setFormError('Please enter the IMEI of the trade-in phone for legal compliance.');
       return;
     }
 
@@ -273,7 +276,22 @@ export const PosCheckoutModal: React.FC = () => {
 
         {/* Form Container */}
         <form onSubmit={handleSubmit} className="p-5 max-h-[80vh] overflow-y-auto space-y-4 text-xs text-slate-200">
-          
+          {formError && (
+            <div className="p-3 bg-red-950/80 border border-red-500/60 rounded-xl text-red-200 text-xs font-semibold flex items-center justify-between shadow-lg">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-red-400 animate-pulse" />
+                <span>{formError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFormError(null)}
+                className="text-red-400 hover:text-white px-2 py-0.5 rounded cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+
           {/* Section 1: Device Selection from Stock */}
           <div className="bg-[#171B26] p-4 rounded-xl border border-slate-700/60 space-y-2.5">
             <label className="block font-bold text-white uppercase tracking-wider text-[11px]">

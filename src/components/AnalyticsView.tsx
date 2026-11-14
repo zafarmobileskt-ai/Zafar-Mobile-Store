@@ -32,47 +32,52 @@ export const AnalyticsView: React.FC = () => {
     const usedInStock = inStock.filter((d) => d.deviceType === 'used');
     const soldItems = inventory.filter((d) => d.status === 'sold');
 
-    const totalStockCost = inStock.reduce((acc, curr) => acc + curr.purchaseCost, 0);
-    const newStockCost = newInStock.reduce((acc, curr) => acc + curr.purchaseCost, 0);
-    const usedStockCost = usedInStock.reduce((acc, curr) => acc + curr.purchaseCost, 0);
+    const totalStockCost = inStock.reduce((acc, curr) => acc + (curr.purchaseCost || 0), 0);
+    const newStockCost = newInStock.reduce((acc, curr) => acc + (curr.purchaseCost || 0), 0);
+    const usedStockCost = usedInStock.reduce((acc, curr) => acc + (curr.purchaseCost || 0), 0);
 
-    const totalTargetRevenue = inStock.reduce((acc, curr) => acc + curr.sellingPriceTarget, 0);
+    const totalTargetRevenue = inStock.reduce((acc, curr) => acc + (curr.sellingPriceTarget || 0), 0);
     const potentialProfit = totalTargetRevenue - totalStockCost;
 
-    const totalRealizedProfit = sales.reduce((acc, curr) => acc + curr.profit, 0);
-    const totalSalesRevenue = sales.reduce((acc, curr) => acc + curr.finalAmount, 0);
+    const totalRealizedProfit = sales.reduce((acc, curr) => acc + (curr.profit || 0), 0);
+    const totalSalesRevenue = sales.reduce((acc, curr) => acc + (curr.finalAmount || 0), 0);
     const avgProfitPerUnit = sales.length > 0 ? totalRealizedProfit / sales.length : 0;
     const avgProfitMargin = totalSalesRevenue > 0 ? (totalRealizedProfit / totalSalesRevenue) * 100 : 0;
+
+    // Fast device lookup map
+    const devMap = new Map<string, typeof inventory[0]>();
+    inventory.forEach((i) => devMap.set(i.id, i));
 
     // Brand counts
     const brandDistribution: Record<string, BrandStatItem> = {};
     inventory.forEach((item) => {
-      if (!brandDistribution[item.brand]) {
-        brandDistribution[item.brand] = { inStock: 0, sold: 0, totalCost: 0, profit: 0 };
+      const b = item.brand || 'Other';
+      if (!brandDistribution[b]) {
+        brandDistribution[b] = { inStock: 0, sold: 0, totalCost: 0, profit: 0 };
       }
       if (item.status === 'in_stock') {
-        brandDistribution[item.brand].inStock += 1;
-        brandDistribution[item.brand].totalCost += item.purchaseCost;
+        brandDistribution[b].inStock += 1;
+        brandDistribution[b].totalCost += item.purchaseCost || 0;
       }
     });
 
     sales.forEach((sale) => {
       // Find brand
-      const dev = inventory.find((i) => i.id === sale.deviceId);
-      const brand = dev?.brand || sale.deviceTitle.split(' ')[0] || 'Other';
+      const dev = sale.deviceId ? devMap.get(sale.deviceId) : undefined;
+      const brand = dev?.brand || (sale.deviceTitle ? sale.deviceTitle.split(' ')[0] : 'Other') || 'Other';
       if (!brandDistribution[brand]) {
         brandDistribution[brand] = { inStock: 0, sold: 0, totalCost: 0, profit: 0 };
       }
       brandDistribution[brand].sold += 1;
-      brandDistribution[brand].profit += sale.profit;
+      brandDistribution[brand].profit += sale.profit || 0;
     });
 
     // New vs Used sales split
     const newSalesCount = sales.filter((s) => s.deviceType === 'new').length;
     const usedSalesCount = sales.filter((s) => s.deviceType === 'used').length;
 
-    const newSalesProfit = sales.filter((s) => s.deviceType === 'new').reduce((acc, curr) => acc + curr.profit, 0);
-    const usedSalesProfit = sales.filter((s) => s.deviceType === 'used').reduce((acc, curr) => acc + curr.profit, 0);
+    const newSalesProfit = sales.filter((s) => s.deviceType === 'new').reduce((acc, curr) => acc + (curr.profit || 0), 0);
+    const usedSalesProfit = sales.filter((s) => s.deviceType === 'used').reduce((acc, curr) => acc + (curr.profit || 0), 0);
 
     return {
       inStockCount: inStock.length,

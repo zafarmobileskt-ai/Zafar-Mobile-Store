@@ -67,7 +67,7 @@ export const Header: React.FC = () => {
       setPdfSuccess(true);
       setTimeout(() => setPdfSuccess(false), 3000);
     } catch (e: any) {
-      alert('Could not generate PDF: ' + e.message);
+      console.error('Could not generate PDF:', e);
     }
   };
 
@@ -80,7 +80,7 @@ export const Header: React.FC = () => {
     { 
       id: 'inventory', 
       label: t('inventory', 'Inventory Hub'), 
-      sublabel: language === 'ur' ? 'اسٹاک اور آئی ایم ای آئی' : 'Stock & IMEIs',
+      sublabel: language === 'ur' ? 'اسٹاک اور خریداری رجسٹر' : 'Stock & Purchases',
       icon: Boxes, 
       badge: inStockCount,
       badgeColor: 'bg-sky-500/20 text-sky-300 border-sky-500/40',

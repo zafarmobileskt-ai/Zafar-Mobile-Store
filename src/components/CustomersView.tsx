@@ -105,37 +105,74 @@ export const CustomersView: React.FC = () => {
       totalPhonesCount: number;
     }>();
     
+    // 1. Pre-index all sales by customer ID, normalized phone, name, and CNIC for O(1) matching
+    const salesById = new Map<string, SaleRecord[]>();
+    const salesByPhone = new Map<string, SaleRecord[]>();
+    const salesByName = new Map<string, SaleRecord[]>();
+    const salesByCnic = new Map<string, SaleRecord[]>();
+
+    const indexSale = (s: SaleRecord) => {
+      const c = s.customer;
+      if (!c) return;
+      if (c.id) {
+        if (!salesById.has(c.id)) salesById.set(c.id, []);
+        salesById.get(c.id)!.push(s);
+      }
+      const ph = c.phone ? c.phone.replace(/\D/g, '') : '';
+      if (ph) {
+        if (!salesByPhone.has(ph)) salesByPhone.set(ph, []);
+        salesByPhone.get(ph)!.push(s);
+      }
+      const nm = c.name ? c.name.trim().toLowerCase() : '';
+      if (nm) {
+        if (!salesByName.has(nm)) salesByName.set(nm, []);
+        salesByName.get(nm)!.push(s);
+      }
+      const cn = c.cnicOrGovId ? c.cnicOrGovId.trim().toLowerCase() : '';
+      if (cn) {
+        if (!salesByCnic.has(cn)) salesByCnic.set(cn, []);
+        salesByCnic.get(cn)!.push(s);
+      }
+    };
+
+    sales.forEach(indexSale);
+    inventory.forEach((item) => {
+      if (item.status === 'sold' && item.saleRecord) {
+        indexSale(item.saleRecord);
+      }
+    });
+
+    // 2. Pre-index in-stock items by brand for O(1) match calculation
+    const inStockCountByBrand = new Map<string, number>();
+    let totalInStockCount = 0;
+    inventory.forEach((item) => {
+      if (item.status === 'in_stock') {
+        totalInStockCount++;
+        inStockCountByBrand.set(item.brand, (inStockCountByBrand.get(item.brand) || 0) + 1);
+      }
+    });
+
+    // 3. Instant mapping for each customer
     customers.forEach((cust) => {
       const cleanCustPhone = cust.phone ? cust.phone.replace(/\D/g, '') : '';
       const cleanName = cust.name ? cust.name.trim().toLowerCase() : '';
       const cleanCnic = cust.cnicOrGovId ? cust.cnicOrGovId.trim().toLowerCase() : '';
 
-      const salesMap = new Map<string, SaleRecord>();
-      const isMatch = (c?: { id?: string; phone?: string; name?: string; cnicOrGovId?: string }) => {
-        if (!c) return false;
-        if (c.id && cust.id && c.id === cust.id) return true;
-        if (cleanCustPhone && c.phone && c.phone.replace(/\D/g, '') === cleanCustPhone) return true;
-        if (cleanName && c.name && c.name.trim().toLowerCase() === cleanName) return true;
-        if (cleanCnic && c.cnicOrGovId && c.cnicOrGovId.trim().toLowerCase() === cleanCnic) return true;
-        return false;
-      };
+      const matchedSales = new Map<string, SaleRecord>();
+      if (cust.id && salesById.has(cust.id)) {
+        salesById.get(cust.id)!.forEach((s) => matchedSales.set(s.saleId, s));
+      }
+      if (cleanCustPhone && salesByPhone.has(cleanCustPhone)) {
+        salesByPhone.get(cleanCustPhone)!.forEach((s) => matchedSales.set(s.saleId, s));
+      }
+      if (cleanName && salesByName.has(cleanName)) {
+        salesByName.get(cleanName)!.forEach((s) => matchedSales.set(s.saleId, s));
+      }
+      if (cleanCnic && salesByCnic.has(cleanCnic)) {
+        salesByCnic.get(cleanCnic)!.forEach((s) => matchedSales.set(s.saleId, s));
+      }
 
-      sales.forEach((s) => {
-        if (isMatch(s.customer)) {
-          salesMap.set(s.saleId, s);
-        }
-      });
-
-      inventory.forEach((item) => {
-        if (item.status === 'sold' && item.saleRecord) {
-          if (isMatch(item.saleRecord.customer)) {
-            salesMap.set(item.saleRecord.saleId, item.saleRecord);
-          }
-        }
-      });
-
-      const linkedSales = Array.from(salesMap.values());
-
+      const linkedSales = Array.from(matchedSales.values());
       const manualPurchases = cust.manualPurchases || [];
       const manualPhones = manualPurchases.filter(m => m.category === 'Phone');
       const totalPhonesCount = linkedSales.length + manualPhones.length;
@@ -144,11 +181,14 @@ export const CustomersView: React.FC = () => {
       const manualSpend = manualPurchases.reduce((acc, m) => acc + (m.amount || 0), 0);
       
       const prefBrands = cust.preferences?.preferredBrands || [];
-      const matched = inventory.filter((item) => {
-        if (item.status !== 'in_stock') return false;
-        if (prefBrands.length > 0 && !prefBrands.includes(item.brand)) return false;
-        return true;
-      }).length;
+      let matched = 0;
+      if (prefBrands.length === 0) {
+        matched = totalInStockCount;
+      } else {
+        prefBrands.forEach((b) => {
+          matched += inStockCountByBrand.get(b) || 0;
+        });
+      }
 
       const ledger = computeCustomerLedger(cust);
 

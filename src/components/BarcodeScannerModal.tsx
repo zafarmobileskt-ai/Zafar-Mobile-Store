@@ -67,6 +67,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
   const isComponentMounted = useRef<boolean>(true);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const hasProcessedScanRef = useRef<boolean>(false);
+  const hardwareZoomSupportedRef = useRef<boolean>(false);
 
   const containerId = 'html5-qrcode-scanner-region';
 
@@ -223,6 +224,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
     }
 
     setIsScanning(false);
+    hardwareZoomSupportedRef.current = false;
     setTorchOn(false);
     setHasTorch(false);
     setZoomSupported(false);
@@ -458,13 +460,21 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
             setHasTorch(true);
           }
           if (capabilities.zoom) {
+            hardwareZoomSupportedRef.current = true;
             setZoomSupported(true);
             setMinZoom(capabilities.zoom.min || 1);
             setMaxZoom(capabilities.zoom.max || 3);
             setZoomLevel(capabilities.zoom.min || 1);
+          } else {
+            hardwareZoomSupportedRef.current = false;
+            setZoomSupported(true);
+            setMinZoom(1);
+            setMaxZoom(3);
+            setZoomLevel(1);
           }
         } catch {
-          // Track capabilities not accessible
+          hardwareZoomSupportedRef.current = false;
+          setZoomSupported(true);
         }
       }
 
@@ -508,18 +518,21 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
           const capabilities: any = newTrack.getCapabilities ? newTrack.getCapabilities() : {};
           setHasTorch(!!capabilities.torch);
           if (capabilities.zoom) {
+            hardwareZoomSupportedRef.current = true;
             setZoomSupported(true);
             setMinZoom(capabilities.zoom.min || 1);
             setMaxZoom(capabilities.zoom.max || 3);
             setZoomLevel(capabilities.zoom.min || 1);
           } else {
             // Support digital zoom fallback
+            hardwareZoomSupportedRef.current = false;
             setZoomSupported(true);
             setMinZoom(1);
             setMaxZoom(3);
             setZoomLevel(1);
           }
         } catch {
+          hardwareZoomSupportedRef.current = false;
           setZoomSupported(true);
         }
       }
@@ -562,24 +575,30 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
     const clamped = Math.min(Math.max(targetZoom, minZoom), maxZoom);
     setZoomLevel(clamped);
 
-    if (streamRef.current && zoomSupported) {
+    if (streamRef.current && hardwareZoomSupportedRef.current) {
       try {
-        const track = streamRef.current.getVideoTracks()[0];
-        // Only apply constraints if track exists and is actively in 'live' state
-        if (track && track.readyState === 'live') {
-          await (track as any).applyConstraints({
+        const tracks = streamRef.current.getVideoTracks();
+        const track = tracks && tracks.length > 0 ? tracks[0] : null;
+        // Only apply constraints if track exists, is actively 'live', and not muted
+        if (track && track.readyState === 'live' && !track.muted) {
+          const promise = (track as any).applyConstraints?.({
             advanced: [{ zoom: clamped }]
-          }).catch((err: any) => {
-            // Hardware constraint rejected or not supported on this track, digital zoom is already active
-            console.warn('Hardware zoom constraint not applied, digital zoom active:', err?.message || err);
           });
+          if (promise && typeof promise.then === 'function') {
+            await promise.catch((err: any) => {
+              hardwareZoomSupportedRef.current = false;
+              console.warn('Hardware zoom constraint not applied, digital zoom active:', err?.message || err);
+            });
+          }
+        } else {
+          hardwareZoomSupportedRef.current = false;
         }
       } catch (e: any) {
-        // Track state invalid or camera switching, digital zoom handles it cleanly
+        hardwareZoomSupportedRef.current = false;
         console.warn('Zoom adjustment notice:', e?.message || e);
       }
     }
-  }, [maxZoom, minZoom, zoomSupported]);
+  }, [maxZoom, minZoom]);
 
   // Image Upload File Scanner
   const handleFileUpload = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -658,7 +677,7 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
         setManualInput(cleaned);
       }
     } catch {
-      alert('Please paste using Ctrl+V or Long-press');
+      setErrorMessage('Please paste using Ctrl+V or Long-press');
     }
   }, [cleanImei]);
 
@@ -818,6 +837,11 @@ export const BarcodeScannerModal: React.FC<BarcodeScannerModalProps> = ({
               {/* Html5Qrcode Scanner Region - Always present in DOM */}
               <div
                 id={containerId}
+                style={{
+                  transform: zoomLevel > 1 ? `scale(${zoomLevel})` : undefined,
+                  transformOrigin: 'center center',
+                  transition: 'transform 0.2s ease-out'
+                }}
                 className={`w-full h-full absolute inset-0 ${useHtml5Fallback ? 'block z-10' : 'pointer-events-none'}`}
               />
 

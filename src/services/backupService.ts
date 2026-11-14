@@ -488,6 +488,9 @@ export const getPermanentVaultAsync = async (): Promise<ShopBackupData | null> =
   return null;
 };
 
+let lastSavedFingerprint = '';
+let lastSavedMetaCache: AutoSaveMeta | null = null;
+
 /**
  * Performs a complete multi-layer auto-save across:
  * 1. Permanent Safety Vault (alteration protection)
@@ -502,6 +505,18 @@ export const performAutoSave = (
 ): AutoSaveMeta => {
   const cleanEmail = normalizeGmail(gmailId);
   const now = new Date().toISOString();
+
+  // Create lightweight fingerprint to avoid generating duplicate snapshots if data hasn't changed
+  const invLen = data.inventory?.length || 0;
+  const salesLen = data.sales?.length || 0;
+  const custLen = data.customers?.length || 0;
+  const latestInv = data.inventory?.[0]?.updatedAt || data.inventory?.[0]?.id || '';
+  const latestSale = data.sales?.[0]?.saleDate || data.sales?.[0]?.invoiceNumber || '';
+  const fingerprint = `${cleanEmail}_${invLen}_${salesLen}_${custLen}_${latestInv}_${latestSale}`;
+
+  if (fingerprint === lastSavedFingerprint && lastSavedMetaCache) {
+    return lastSavedMetaCache;
+  }
 
   // 1. Permanent Vault
   updatePermanentVault(data);
@@ -532,6 +547,8 @@ export const performAutoSave = (
   };
 
   safeLocalStorageSet(AUTO_SAVE_META_KEY, JSON.stringify(meta));
+  lastSavedFingerprint = fingerprint;
+  lastSavedMetaCache = meta;
 
   return meta;
 };

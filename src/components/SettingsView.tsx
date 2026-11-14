@@ -41,7 +41,8 @@ import {
   RefreshCw,
   History,
   AlertCircle,
-  Clock
+  Clock,
+  FolderDown
 } from 'lucide-react';
 
 export const SettingsView: React.FC = () => {
@@ -101,6 +102,32 @@ export const SettingsView: React.FC = () => {
   const [copiedBackup, setCopiedBackup] = useState(false);
   const [importStatus, setImportStatus] = useState<string | null>(null);
   const [pdfDownloaded, setPdfDownloaded] = useState(false);
+  const [isDownloadingZip, setIsDownloadingZip] = useState(false);
+  const [zipError, setZipError] = useState<string | null>(null);
+
+  const handleDownloadAppZip = async () => {
+    setIsDownloadingZip(true);
+    setZipError(null);
+    try {
+      const response = await fetch('/api/download-zip');
+      if (!response.ok) {
+        throw new Error(`Server responded with ${response.status}`);
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'zafar-mobile-store-app.zip';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      setZipError(err?.message || 'Could not download source zip.');
+    } finally {
+      setIsDownloadingZip(false);
+    }
+  };
 
   // Gmail ID Restore & Auto-Save State
   const [gmailRestoreEmail, setGmailRestoreEmail] = useState(
@@ -1354,6 +1381,16 @@ export const SettingsView: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleDownloadAppZip}
+              disabled={isDownloadingZip}
+              className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-bold text-xs rounded-lg flex items-center gap-1.5 cursor-pointer transition-all shadow-sm"
+            >
+              <FolderDown className="w-3.5 h-3.5" />
+              <span>{isDownloadingZip ? 'Packaging ZIP...' : 'Download Full App (.zip)'}</span>
+            </button>
+
             <a
               href="/manifest.json"
               download="manifest.json"
@@ -1374,6 +1411,11 @@ export const SettingsView: React.FC = () => {
             </a>
           </div>
         </div>
+        {zipError && (
+          <div className="p-2.5 bg-rose-950/60 border border-rose-700/60 rounded-lg text-xs text-rose-300">
+            {zipError}
+          </div>
+        )}
       </div>
 
     </div>

@@ -66,6 +66,7 @@ export const AddDeviceModal: React.FC = () => {
   // Scanner State
   const [isScannerOpen, setIsScannerOpen] = useState(false);
   const [scannerTarget, setScannerTarget] = useState<'imei' | 'cnic'>('imei');
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Optional Advanced Details Accordion
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -104,6 +105,7 @@ export const AddDeviceModal: React.FC = () => {
     setNotes('');
     setShowAdvanced(false);
     setPurchaseDate(new Date().toISOString().split('T')[0]);
+    setFormError(null);
   };
 
   // Populate from deviceToEdit if editing, otherwise reset
@@ -178,12 +180,13 @@ export const AddDeviceModal: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     if (!phoneName.trim()) {
-      alert('Please enter the Phone Name / Model (e.g. iPhone 15 Pro, Samsung S24).');
+      setFormError('Please enter the Phone Name / Model (e.g. iPhone 15 Pro, Samsung S24).');
       return;
     }
     if (!imei1.trim()) {
-      alert('IMEI number is required for device identification and inventory tracking.');
+      setFormError('IMEI number is required for device identification and inventory tracking.');
       return;
     }
 
@@ -331,7 +334,22 @@ export const AddDeviceModal: React.FC = () => {
 
         {/* Short Form Container */}
         <form onSubmit={handleSubmit} className="p-5 max-h-[82vh] overflow-y-auto space-y-4 text-xs text-slate-200">
-          
+          {formError && (
+            <div className="p-3 bg-red-950/80 border border-red-500/60 rounded-xl text-red-200 text-xs font-semibold flex items-center justify-between shadow-lg">
+              <div className="flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-red-400 animate-pulse" />
+                <span>{formError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFormError(null)}
+                className="text-red-400 hover:text-white px-2 py-0.5 rounded cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+
           {/* 1. Used or New (Segmented Switcher) */}
           <div>
             <label className="block text-[11px] font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">

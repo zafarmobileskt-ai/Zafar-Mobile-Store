@@ -5,6 +5,7 @@ import fs from 'fs';
 import path from 'path';
 import { GoogleGenAI, LiveServerMessage, Modality } from '@google/genai';
 import { WebSocketServer, WebSocket } from 'ws';
+import JSZip from 'jszip';
 
 const app = express();
 const server = http.createServer(app);
@@ -254,6 +255,98 @@ app.post('/api/sync', (req, res) => {
     message: 'Synced successfully across all devices',
     data: updatedStore
   });
+});
+
+// Download entire application source code as a clean .zip archive
+app.get('/api/download-zip', async (req, res) => {
+  try {
+    const zip = new JSZip();
+    const rootFolder = zip.folder('zafar-mobile-store-app');
+    if (!rootFolder) {
+      return res.status(500).json({ error: 'Failed to initialize zip archive.' });
+    }
+
+    const rootDir = process.cwd();
+    const excludedDirs = new Set([
+      'node_modules',
+      'dist',
+      'build',
+      'coverage',
+      '.git',
+      '.aistudio',
+      'data',
+      'dist-electron',
+    ]);
+
+    const addDirectoryToZip = (currentDir: string, relBase: string) => {
+      const entries = fs.readdirSync(currentDir, { withFileTypes: true });
+      for (const entry of entries) {
+        const name = entry.name;
+        if (entry.isDirectory()) {
+          if (excludedDirs.has(name) || name.startsWith('.vite')) continue;
+          const nextRel = relBase ? `${relBase}/${name}` : name;
+          addDirectoryToZip(path.join(currentDir, name), nextRel);
+        } else if (entry.isFile()) {
+          // Skip sensitive env files (keep .env.example), OS junk, logs, and zip archives
+          if (
+            (name.startsWith('.env') && name !== '.env.example') ||
+            name === '.DS_Store' ||
+            name.endsWith('.log') ||
+            name.endsWith('.zip')
+          ) {
+            continue;
+          }
+          const fullPath = path.join(currentDir, name);
+          const zipPath = relBase ? `${relBase}/${name}` : name;
+          const fileBuffer = fs.readFileSync(fullPath);
+          rootFolder.file(zipPath, fileBuffer);
+        }
+      }
+    };
+
+    addDirectoryToZip(rootDir, '');
+
+    if (!fs.existsSync(path.join(rootDir, 'README.md'))) {
+      rootFolder.file(
+        'README.md',
+        `# ZAFAR MOBILE STORE - Mobile Inventory, POS & Khata System
+
+## Quick Start (Local PC)
+1. Install Node.js (v18+ or v20+)
+2. Install dependencies:
+   \`\`\`bash
+   npm install
+   \`\`\`
+3. Run development server:
+   \`\`\`bash
+   npm run dev
+   \`\`\`
+4. Open http://localhost:3000 in your browser.
+
+## Production Build
+\`\`\`bash
+npm run build
+npm start
+\`\`\`
+`
+      );
+    }
+
+    const zipBuffer = await zip.generateAsync({
+      type: 'nodebuffer',
+      compression: 'DEFLATE',
+      compressionOptions: { level: 6 },
+    });
+
+    res.setHeader('Content-Type', 'application/zip');
+    res.setHeader('Content-Disposition', 'attachment; filename="zafar-mobile-store-app.zip"');
+    res.setHeader('Content-Length', zipBuffer.length);
+    res.setHeader('Cache-Control', 'no-store');
+    res.send(zipBuffer);
+  } catch (err: any) {
+    console.error('[Download Zip] Error creating zip archive:', err);
+    res.status(500).json({ error: err?.message || 'Failed to generate application zip.' });
+  }
 });
 
 // Gemini Text/Voice Chat fallback endpoint (using gemini-3.8-flash)

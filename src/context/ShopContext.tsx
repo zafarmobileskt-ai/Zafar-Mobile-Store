@@ -148,6 +148,8 @@ interface ShopContextType {
   setSelectedInvoiceForModal: (sale: SaleRecord | null) => void;
   selectedPoliceCertDevice: MobileItem | null;
   setSelectedPoliceCertDevice: (device: MobileItem | null) => void;
+  selectedPurchaseForVoucher: MobileItem | null;
+  setSelectedPurchaseForVoucher: (item: MobileItem | null) => void;
   selectedCustomerForModal: Customer | null;
   setSelectedCustomerForModal: (customer: Customer | null) => void;
   customerToEdit: Customer | null;
@@ -291,14 +293,15 @@ const sanitizeInventoryList = (list: MobileItem[]): MobileItem[] => {
     if (!finalItem.id || seenIds.has(finalItem.id)) {
       finalItem.id = generateSecureId('MOB', result);
     }
-    // Convert small legacy USD amounts to realistic Pakistani Rupee values
-    if (finalItem.purchaseCost > 0 && finalItem.purchaseCost < 5000) {
+    // Convert small legacy USD amounts to realistic Pakistani Rupee values only for initial sample seed items
+    const isLegacySampleItem = finalItem.id?.startsWith('MOB-100');
+    if (isLegacySampleItem && finalItem.purchaseCost > 0 && finalItem.purchaseCost < 5000) {
       finalItem.purchaseCost = Math.round(finalItem.purchaseCost * 280);
     }
-    if (finalItem.sellingPriceTarget > 0 && finalItem.sellingPriceTarget < 5000) {
+    if (isLegacySampleItem && finalItem.sellingPriceTarget > 0 && finalItem.sellingPriceTarget < 5000) {
       finalItem.sellingPriceTarget = Math.round(finalItem.sellingPriceTarget * 280);
     }
-    if (finalItem.minPrice > 0 && finalItem.minPrice < 5000) {
+    if (isLegacySampleItem && finalItem.minPrice > 0 && finalItem.minPrice < 5000) {
       finalItem.minPrice = Math.round(finalItem.minPrice * 280);
     }
     seenIds.add(finalItem.id);
@@ -318,8 +321,9 @@ const sanitizeSalesList = (list: SaleRecord[]): SaleRecord[] => {
     if (!saleIdKey || seenIds.has(saleIdKey)) {
       finalSale.saleId = generateSecureId('SALE', result);
     }
-    // Convert small legacy USD amounts to realistic Pakistani Rupee values
-    if (finalSale.soldPrice > 0 && finalSale.soldPrice < 5000) {
+    // Convert small legacy USD amounts to realistic Pakistani Rupee values only for initial sample sales
+    const isLegacySampleSale = finalSale.saleId?.startsWith('SALE-100');
+    if (isLegacySampleSale && finalSale.soldPrice > 0 && finalSale.soldPrice < 5000) {
       finalSale.soldPrice = Math.round(finalSale.soldPrice * 280);
       finalSale.purchaseCost = Math.round(finalSale.purchaseCost * 280);
       finalSale.finalAmount = Math.round(finalSale.finalAmount * 280);
@@ -457,6 +461,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [selectedDeviceForModal, setSelectedDeviceForModal] = useState<MobileItem | null>(null);
   const [selectedInvoiceForModal, setSelectedInvoiceForModal] = useState<SaleRecord | null>(null);
   const [selectedPoliceCertDevice, setSelectedPoliceCertDevice] = useState<MobileItem | null>(null);
+  const [selectedPurchaseForVoucher, setSelectedPurchaseForVoucher] = useState<MobileItem | null>(null);
   const [selectedCustomerForModal, setSelectedCustomerForModal] = useState<Customer | null>(null);
   const [customerToEdit, setCustomerToEdit] = useState<Customer | null>(null);
   const [deviceToEdit, setDeviceToEdit] = useState<MobileItem | null>(null);
@@ -486,42 +491,8 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // 1. Initial Cloud Sync on Mount & Real-time listener for incoming changes from other devices (e.g. Phone -> PC)
   useEffect(() => {
-    // Initial fetch from cloud master
-    pullStoreFromCloud().then((res) => {
-      if (res.success && res.data) {
-        const cloudData = res.data;
-        isUpdatingFromCloud.current = true;
-        setInventory((prevInv) => {
-          const merged = mergeStoreDatasets({ inventory: prevInv, sales: [], customers: [], settings }, cloudData);
-          return sanitizeInventoryList(merged.inventory);
-        });
-        setSales((prevSales) => {
-          const merged = mergeStoreDatasets({ inventory: [], sales: prevSales, customers: [], settings }, cloudData);
-          return sanitizeSalesList(merged.sales);
-        });
-        setCustomers((prevCusts) => {
-          const merged = mergeStoreDatasets({ inventory: [], sales: [], customers: prevCusts, settings }, cloudData);
-          return sanitizeCustomersList(merged.customers);
-        });
-        if (cloudData.settings) {
-          setSettings((prev) => ({ ...prev, ...cloudData.settings }));
-        }
-        setLastCloudSyncTime(new Date().toLocaleTimeString());
-        setCloudSyncStatus('synced');
-        setTimeout(() => {
-          isUpdatingFromCloud.current = false;
-        }, 500);
-      } else {
-        // If cloud had nothing yet, push local storage to cloud so other devices have it!
-        pushStoreToCloud({ inventory, sales, customers, settings });
-      }
-    });
-
-    // Setup real-time listener (SSE + interval polling + Firestore snapshot)
-    const cleanup = setupRealtimeSync((cloudData) => {
-      if (isUpdatingFromCloud.current) return;
+    const applyIncomingCloudData = (cloudData: any) => {
       isUpdatingFromCloud.current = true;
-
       setInventory((prevInv) => {
         const merged = mergeStoreDatasets({ inventory: prevInv, sales: [], customers: [], settings }, cloudData);
         return sanitizeInventoryList(merged.inventory);
@@ -542,7 +513,23 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setSyncNotification('Synchronized live entries with Mobile Phone / System');
       setTimeout(() => {
         isUpdatingFromCloud.current = false;
-      }, 500);
+      }, 1000);
+    };
+
+    // Initial fetch from cloud master
+    pullStoreFromCloud().then((res) => {
+      if (res.success && res.data) {
+        applyIncomingCloudData(res.data);
+      } else {
+        // If cloud had nothing yet, push local storage to cloud so other devices have it!
+        pushStoreToCloud({ inventory, sales, customers, settings });
+      }
+    });
+
+    // Setup real-time listener (SSE + Firestore snapshot)
+    const cleanup = setupRealtimeSync((cloudData) => {
+      if (isUpdatingFromCloud.current) return;
+      applyIncomingCloudData(cloudData);
     });
 
     return () => {
@@ -558,6 +545,9 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
       localStorage.setItem(CUSTOMERS_STORAGE_KEY, JSON.stringify(customers));
       localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settings));
 
+      // Skip triggering auto-save snapshots and cloud pushes if we are currently absorbing a remote sync
+      if (isUpdatingFromCloud.current) return;
+
       const targetEmail = normalizeGmail(settings.backupGmail || 'mebadprince@gmail.com');
       const payload = createBackupPayload(inventory, sales, customers, settings);
       
@@ -565,23 +555,22 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setLastAutoSaveTime(meta.lastSavedTime);
       setAutoSaveStatus(`Auto-saved to Vault & Gmail (${targetEmail})`);
 
-      // Push to central cloud if not currently receiving a cloud update
-      if (!isUpdatingFromCloud.current) {
-        setCloudSyncStatus('syncing');
-        clearTimeout(syncDebounceTimer.current);
-        syncDebounceTimer.current = setTimeout(() => {
-          pushStoreToCloud({ inventory, sales, customers, settings })
-            .then((res) => {
-              if (res.success) {
-                setCloudSyncStatus('synced');
-                setLastCloudSyncTime(new Date().toLocaleTimeString());
-              }
-            })
-            .catch(() => {
-              setCloudSyncStatus('offline');
-            });
-        }, 350);
-      }
+      // Push to central cloud with a relaxed debounce (800ms)
+      setCloudSyncStatus('syncing');
+      clearTimeout(syncDebounceTimer.current);
+      syncDebounceTimer.current = setTimeout(() => {
+        if (isUpdatingFromCloud.current) return;
+        pushStoreToCloud({ inventory, sales, customers, settings })
+          .then((res) => {
+            if (res.success) {
+              setCloudSyncStatus('synced');
+              setLastCloudSyncTime(new Date().toLocaleTimeString());
+            }
+          })
+          .catch(() => {
+            setCloudSyncStatus('offline');
+          });
+      }, 800);
     } catch (err) {
       console.warn('Auto-save error:', err);
     }
@@ -1619,6 +1608,8 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setSelectedInvoiceForModal,
         selectedPoliceCertDevice,
         setSelectedPoliceCertDevice,
+        selectedPurchaseForVoucher,
+        setSelectedPurchaseForVoucher,
         selectedCustomerForModal,
         setSelectedCustomerForModal,
         customerToEdit,

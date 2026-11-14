@@ -110,10 +110,35 @@ export function mergeStoreDatasets(local: SyncPayload, cloud: SyncPayload): Sync
 }
 
 /**
+ * Computes a lightweight signature of the dataset to detect genuine changes
+ */
+export function computeDatasetSignature(data: Partial<SyncPayload>): string {
+  const inv = data.inventory || [];
+  const sales = data.sales || [];
+  const custs = data.customers || [];
+  const latestInv = inv.length > 0 ? (inv[0]?.updatedAt || inv[0]?.id || '') : '';
+  const latestSale = sales.length > 0 ? (sales[0]?.saleDate || sales[0]?.invoiceNumber || '') : '';
+  const latestCust = custs.length > 0 ? (custs[0]?.updatedAt || custs[0]?.id || '') : '';
+  const shopName = data.settings?.shopName || '';
+  return `${inv.length}-${sales.length}-${custs.length}_${latestInv}_${latestSale}_${latestCust}_${shopName}`;
+}
+
+let lastPushedSignature = '';
+
+/**
  * Push local store state to Firebase Firestore and the central server
  * so phone and desktop system stay in exact continuous sync
  */
 export async function pushStoreToCloud(payload: SyncPayload): Promise<SyncResult> {
+  const currentSig = computeDatasetSignature(payload);
+  if (currentSig && currentSig === lastPushedSignature && !payload.forceOverwrite) {
+    return {
+      success: true,
+      message: 'Cloud already up to date',
+      data: payload as any
+    };
+  }
+
   const deviceType = getClientDeviceType();
   const sourceDevice = deviceType === 'phone' ? 'Mobile Phone' : 'Desktop System';
   const nowIso = new Date().toISOString();
@@ -138,6 +163,7 @@ export async function pushStoreToCloud(payload: SyncPayload): Promise<SyncResult
       { merge: true }
     );
     firestoreSuccess = true;
+    lastPushedSignature = currentSig;
   } catch (err: any) {
     if (err?.code === 'permission-denied') {
       handleFirestoreError(err, OperationType.WRITE, 'store_state/main');
@@ -161,6 +187,7 @@ export async function pushStoreToCloud(payload: SyncPayload): Promise<SyncResult
       if (json.success) {
         serverSuccess = true;
         serverData = json.data;
+        lastPushedSignature = currentSig;
       }
     }
   } catch (err) {
@@ -250,28 +277,33 @@ export async function pullStoreFromCloud(): Promise<SyncResult> {
 }
 
 /**
- * Sets up real-time listener via Firebase Firestore onSnapshot,
- * Server-Sent Events (SSE), and periodic polling for instant cross-device updates
+ * Sets up real-time listener via Firebase Firestore onSnapshot and Server-Sent Events (SSE).
+ * Uses signature checking to prevent redundant re-renders and eliminates performance lag.
  */
 export function setupRealtimeSync(onCloudUpdate: (cloudData: SyncPayload) => void): () => void {
   let eventSource: EventSource | null = null;
   let intervalId: any = null;
   let unsubscribeFirestore: (() => void) | null = null;
   let isClosed = false;
+  let lastNotifiedSignature = '';
 
   const pullAndNotify = async () => {
     if (isClosed) return;
     try {
       const res = await pullStoreFromCloud();
       if (res.success && res.data) {
-        onCloudUpdate(res.data);
+        const sig = computeDatasetSignature(res.data);
+        if (sig && sig !== lastNotifiedSignature) {
+          lastNotifiedSignature = sig;
+          onCloudUpdate(res.data);
+        }
       }
     } catch {
       // ignore
     }
   };
 
-  // 1. Firebase Firestore Real-Time onSnapshot listener
+  // 1. Firebase Firestore Real-Time onSnapshot listener (instant, efficient)
   try {
     const docRef = doc(db, 'store_state', 'main');
     unsubscribeFirestore = onSnapshot(
@@ -281,12 +313,17 @@ export function setupRealtimeSync(onCloudUpdate: (cloudData: SyncPayload) => voi
         if (docSnap.exists()) {
           const fData = docSnap.data() as any;
           if (fData && (Array.isArray(fData.inventory) || Array.isArray(fData.sales) || Array.isArray(fData.customers))) {
-            onCloudUpdate({
+            const incoming: SyncPayload = {
               inventory: fData.inventory || [],
               sales: fData.sales || [],
               customers: fData.customers || [],
               settings: fData.settings,
-            });
+            };
+            const sig = computeDatasetSignature(incoming);
+            if (sig && sig !== lastNotifiedSignature) {
+              lastNotifiedSignature = sig;
+              onCloudUpdate(incoming);
+            }
           }
         }
       },
@@ -302,7 +339,7 @@ export function setupRealtimeSync(onCloudUpdate: (cloudData: SyncPayload) => voi
     console.warn('[CloudSync] Failed to attach Firestore onSnapshot:', err);
   }
 
-  // 2. SSE Server-Sent Events listener
+  // 2. SSE Server-Sent Events listener (notifies when another device saves)
   try {
     eventSource = new EventSource('/api/sync/events');
     eventSource.onmessage = (event) => {
@@ -322,10 +359,10 @@ export function setupRealtimeSync(onCloudUpdate: (cloudData: SyncPayload) => voi
     console.warn('[CloudSync] EventSource not supported or failed', e);
   }
 
-  // 3. Periodic Background polling every 4 seconds to guarantee phone entries appear promptly
+  // 3. Relaxed background heartbeat (every 60s) solely as a safety fallback
   intervalId = setInterval(() => {
     pullAndNotify();
-  }, 4000);
+  }, 60000);
 
   return () => {
     isClosed = true;

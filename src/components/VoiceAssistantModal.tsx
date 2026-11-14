@@ -153,9 +153,10 @@ export const VoiceAssistantModal: React.FC = () => {
       }
 
       // 16-bit PCM mono
-      const int16Array = new Int16Array(bytes.buffer);
-      const float32Array = new Float32Array(int16Array.length);
-      for (let i = 0; i < int16Array.length; i++) {
+      const sampleCount = Math.floor(bytes.byteLength / 2);
+      const int16Array = new Int16Array(bytes.buffer, bytes.byteOffset, sampleCount);
+      const float32Array = new Float32Array(sampleCount);
+      for (let i = 0; i < sampleCount; i++) {
         float32Array[i] = int16Array[i] / 32768.0;
       }
 

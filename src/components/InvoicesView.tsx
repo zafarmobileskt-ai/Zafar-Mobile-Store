@@ -75,7 +75,7 @@ export const InvoicesView: React.FC = () => {
         const devTitle = (sale.deviceTitle || '').toLowerCase();
 
         if (searchField === 'customer') {
-          return custName.includes(q) || custCnic.includes(q) || custFather.includes(q) || custAddress.includes(q);
+          return custName.includes(q) || custPhone.includes(q) || custCnic.includes(q) || custFather.includes(q) || custAddress.includes(q);
         }
 
         if (searchField === 'imei') {

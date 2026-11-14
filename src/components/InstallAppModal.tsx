@@ -42,6 +42,8 @@ export const InstallAppModal: React.FC = () => {
   const [copiedWebmanifest, setCopiedWebmanifest] = useState(false);
   const [showManifestPreview, setShowManifestPreview] = useState(true);
   const [copiedCommandId, setCopiedCommandId] = useState<string | null>(null);
+  const [isDownloadingZip, setIsDownloadingZip] = useState(false);
+  const [zipError, setZipError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'manifest' | 'windows' | 'scan' | 'android' | 'ios' | 'apk'>('manifest');
 
   // Direct shared live URL for phone or Windows PC access
@@ -74,12 +76,7 @@ export const InstallAppModal: React.FC = () => {
 
   const handleNativeInstall = async () => {
     if (!deferredPrompt) {
-      alert(
-        'To install directly on Windows via Microsoft Edge or Google Chrome:\n\n' +
-        '1. Look at the right side of the address bar at the top.\n' +
-        '2. Click the "Install App" or "App available" icon (⊕ or computer icon).\n' +
-        '3. Click "Install" to create a Desktop shortcut and Start Menu entry.'
-      );
+      setActiveTab('windows');
       return;
     }
 
@@ -106,6 +103,30 @@ export const InstallAppModal: React.FC = () => {
   const handleWhatsAppShare = () => {
     const text = encodeURIComponent(`Open and install ${settings.shopName} app: ${bestUrl}`);
     window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+  };
+
+  const handleDownloadAppZip = async () => {
+    setIsDownloadingZip(true);
+    setZipError(null);
+    try {
+      const response = await fetch('/api/download-zip');
+      if (!response.ok) {
+        throw new Error(`Server responded with ${response.status}`);
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'zafar-mobile-store-app.zip';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      setZipError(err?.message || 'Could not download source zip.');
+    } finally {
+      setIsDownloadingZip(false);
+    }
   };
 
   // Generate and download a 1-click Windows Installer Batch Script (.bat)
@@ -1288,17 +1309,28 @@ pause
         </div>
 
         {/* Modal Footer */}
-        <div className="px-6 py-3.5 bg-[#131622] border-t border-slate-800 flex items-center justify-between">
+        <div className="px-6 py-3.5 bg-[#131622] border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-1.5 text-xs text-slate-400">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Full offline storage, thermal printer support &amp; camera barcode scanner</span>
+            <span>{zipError ? <span className="text-rose-400">{zipError}</span> : 'Full offline storage, thermal printer support & camera barcode scanner'}</span>
           </div>
-          <button
-            onClick={() => setIsInstallModalOpen(false)}
-            className="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs rounded-lg transition-all cursor-pointer"
-          >
-            Close
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleDownloadAppZip}
+              disabled={isDownloadingZip}
+              className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-60 text-white font-bold text-xs rounded-lg flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
+            >
+              <FolderDown className="w-3.5 h-3.5" />
+              <span>{isDownloadingZip ? 'Packaging ZIP...' : 'Download Full App (.zip)'}</span>
+            </button>
+            <button
+              onClick={() => setIsInstallModalOpen(false)}
+              className="px-4 py-1.5 bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs rounded-lg transition-all cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
         </div>
 
       </div>

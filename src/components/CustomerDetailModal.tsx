@@ -119,14 +119,9 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
     }
   };
 
-  if (!customer) return null;
-
-  // Ledger Summary
-  const ledgerSummary = computeCustomerLedger(customer);
-  const ledgerStatus = formatLedgerStatus(ledgerSummary, settings.currencySymbol);
-
   // Find linked sales from invoices & sold inventory
   const linkedSales: SaleRecord[] = useMemo(() => {
+    if (!customer) return [];
     const salesMap = new Map<string, SaleRecord>();
     const cleanPhone = customer.phone ? customer.phone.replace(/\D/g, '') : '';
     const cleanName = customer.name ? customer.name.trim().toLowerCase() : '';
@@ -156,6 +151,12 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
 
     return Array.from(salesMap.values());
   }, [sales, inventory, customer]);
+
+  if (!customer) return null;
+
+  // Ledger Summary
+  const ledgerSummary = computeCustomerLedger(customer);
+  const ledgerStatus = formatLedgerStatus(ledgerSummary, settings.currencySymbol);
 
   const manualPurchases: ManualPurchaseLog[] = customer.manualPurchases || [];
   const ledgerEntries: CustomerLedgerEntry[] = customer.ledgerEntries || [];
@@ -1143,6 +1144,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
                     <div className="space-y-3">
                       {linkedSales.map((sale) => {
                         const isWarrantyActive = sale.warranty?.warrantyExpiry && new Date(sale.warranty.warrantyExpiry) > new Date();
+                        const linkedItem = inventory.find((i) => (sale.deviceId && i.id === sale.deviceId) || (sale.imei1 && i.imei1 === sale.imei1));
 
                         return (
                           <div 
@@ -1165,9 +1167,27 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
                                     }`}>
                                       {sale.deviceType === 'new' ? 'Brand New (Box Pack)' : 'Certified Pre-Owned'}
                                     </span>
+                                    {linkedItem?.storage && (
+                                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold border border-slate-200">
+                                        {linkedItem.storage}
+                                      </span>
+                                    )}
+                                    {linkedItem?.color && (
+                                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-medium border border-slate-200">
+                                        {linkedItem.color}
+                                      </span>
+                                    )}
+                                    {linkedItem?.batteryHealth && linkedItem.batteryHealth > 0 && (
+                                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium border border-emerald-100">
+                                        ⚡ {linkedItem.batteryHealth}% Battery
+                                      </span>
+                                    )}
                                   </div>
                                   <div className="text-[11px] text-slate-400 mt-0.5">
                                     Sold by: <span className="font-semibold text-slate-600">{sale.soldBy || 'Store Staff'}</span>
+                                    {linkedItem?.networkStatus && (
+                                      <span className="ml-2 font-mono text-[10px] text-indigo-600 font-semibold">• {linkedItem.networkStatus}</span>
+                                    )}
                                   </div>
                                 </div>
                               </div>

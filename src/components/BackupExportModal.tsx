@@ -103,7 +103,6 @@ export const BackupExportModal: React.FC = () => {
         setTimeout(() => setPdfDownloaded(false), 4000);
       } catch (err: any) {
         console.error('PDF export failed:', err);
-        alert('Could not export PDF: ' + (err.message || 'Unknown error'));
       } finally {
         setIsExportingPDF(false);
       }

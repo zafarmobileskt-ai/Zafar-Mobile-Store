@@ -49,8 +49,7 @@ export const InvoiceModal: React.FC = () => {
   const [editSoldPrice, setEditSoldPrice] = useState<number | ''>('');
   const [fullSaveSuccess, setFullSaveSuccess] = useState(false);
 
-  if (!selectedInvoiceForModal) return null;
-  const invoice: SaleRecord = selectedInvoiceForModal;
+  const invoice = selectedInvoiceForModal;
 
   // Resolve linked customer from CRM directory if available
   const linkedCustomer = useMemo(() => {
@@ -70,6 +69,7 @@ export const InvoiceModal: React.FC = () => {
 
   // Robust Purchaser Data resolution merging invoice customer data & CRM record
   const purchaser = useMemo(() => {
+    if (!invoice) return null;
     const rawName = invoice.customer?.name?.trim();
     const name = rawName && rawName.toLowerCase() !== 'walk-in' ? rawName : (linkedCustomer?.name || 'Walk-in Cash Customer');
     const fatherName = invoice.customer?.fatherName || linkedCustomer?.fatherName || '';
@@ -89,6 +89,8 @@ export const InvoiceModal: React.FC = () => {
       id,
     };
   }, [invoice, linkedCustomer]);
+
+  if (!selectedInvoiceForModal || !invoice || !purchaser) return null;
 
   const handlePrint = () => {
     window.print();

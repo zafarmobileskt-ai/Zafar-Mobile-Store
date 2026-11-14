@@ -28,6 +28,7 @@ export const DeviceDetailModal: React.FC = () => {
     selectedDeviceForModal, 
     setSelectedDeviceForModal, 
     setSelectedPoliceCertDevice,
+    setSelectedPurchaseForVoucher,
     formatCurrency, 
     deleteMobile, 
     updateMobile,
@@ -447,6 +448,17 @@ export const DeviceDetailModal: React.FC = () => {
             >
               <Edit className="w-3.5 h-3.5" />
               <span>Edit Entry</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedPurchaseForVoucher(item);
+              }}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-indigo-300 bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-600/50 transition-colors cursor-pointer"
+              title="View and print official purchase receipt / intake voucher"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span>Purchase Voucher</span>
             </button>
             {item.policeProtection && (
               <button

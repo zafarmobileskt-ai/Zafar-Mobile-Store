@@ -1,11 +1,12 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import { useShop } from '../context/ShopContext';
 import { 
   DeviceType,
   ConditionGrade, 
   ScreenCondition, 
   NetworkStatus,
-  MobileItem
+  MobileItem,
+  SaleRecord
 } from '../types/mobile';
 import { 
   Smartphone, 
@@ -33,7 +34,8 @@ import {
   PlusCircle,
   Layers,
   ArrowUpRight,
-  ShoppingCart
+  ShoppingCart,
+  FileCheck2
 } from 'lucide-react';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
 
@@ -47,6 +49,7 @@ export const BuyUsedMobileView: React.FC = () => {
     setActiveTab, 
     setSelectedDeviceForModal,
     setSelectedPoliceCertDevice,
+    setSelectedPurchaseForVoucher,
     setIsPosModalOpen,
     setSelectedDeviceForSale,
     setSelectedInvoiceForModal,
@@ -59,6 +62,9 @@ export const BuyUsedMobileView: React.FC = () => {
   const [historyStatusFilter, setHistoryStatusFilter] = useState<'all' | 'sold' | 'in_stock'>('all');
   const [historySearchQuery, setHistorySearchQuery] = useState('');
   const [copiedImei, setCopiedImei] = useState<string | null>(null);
+  
+  // Option to show purchase items separately without being affected by sales
+  const [separatePurchaseView, setSeparatePurchaseView] = useState<boolean>(true);
 
   // Scanner state
   const [isScannerOpen, setIsScannerOpen] = useState(false);
@@ -125,46 +131,50 @@ export const BuyUsedMobileView: React.FC = () => {
     return sales.some((s) => (s.deviceId && s.deviceId === item.id) || (s.imei1 && item.imei1 && s.imei1 === item.imei1));
   }, [sales]);
 
-  // Comprehensive purchase and intake history containing all stock & sold devices
+  // Comprehensive purchase and intake history containing genuine intake items
   const purchasedHistory = useMemo(() => {
-    const list: MobileItem[] = [...inventory];
-    const inventoryImeis = new Set(inventory.map((i) => i.imei1));
-    const inventoryIds = new Set(inventory.map((i) => i.id));
+    // 1. All real devices intake/purchased in the store
+    const list: MobileItem[] = inventory.map((item) => ({ ...item }));
 
-    // Also include any sales records from store history that don't match an active inventory device
-    sales.forEach((sale) => {
-      const hasItem = (sale.deviceId && inventoryIds.has(sale.deviceId)) || (sale.imei1 && inventoryImeis.has(sale.imei1));
-      if (!hasItem) {
-        list.push({
-          id: sale.deviceId || `MOB-${sale.saleId}`,
-          deviceType: sale.deviceType || 'used',
-          brand: sale.deviceTitle.split(' ')[0] || 'Mobile',
-          model: sale.deviceTitle,
-          color: 'Standard',
-          storage: 'N/A',
-          imei1: sale.imei1,
-          imei2: sale.imei2,
-          accessories: ['Device'],
-          networkStatus: 'PTA Approved',
-          purchaseCost: sale.purchaseCost || 0,
-          sellingPriceTarget: sale.soldPrice || 0,
-          minPrice: sale.soldPrice || 0,
-          purchaseDate: sale.saleDate,
-          supplierOrSeller: {
-            name: 'Original Intake / Trade-in',
-            phone: '',
-            type: 'Trade-in Exchange'
-          },
-          status: 'sold',
-          saleRecord: sale,
-          createdAt: sale.saleDate,
-          updatedAt: sale.saleDate,
-        });
-      }
-    });
+    // Only inject synthetic sale records if user explicitly turns off separate purchase view
+    if (!separatePurchaseView) {
+      const inventoryImeis = new Set(inventory.map((i) => i.imei1));
+      const inventoryIds = new Set(inventory.map((i) => i.id));
+
+      sales.forEach((sale) => {
+        const hasItem = (sale.deviceId && inventoryIds.has(sale.deviceId)) || (sale.imei1 && inventoryImeis.has(sale.imei1));
+        if (!hasItem) {
+          list.push({
+            id: sale.deviceId || `MOB-${sale.saleId}`,
+            deviceType: sale.deviceType || 'used',
+            brand: sale.deviceTitle.split(' ')[0] || 'Mobile',
+            model: sale.deviceTitle,
+            color: 'Standard',
+            storage: 'N/A',
+            imei1: sale.imei1,
+            imei2: sale.imei2,
+            accessories: ['Device'],
+            networkStatus: 'PTA Approved',
+            purchaseCost: sale.purchaseCost || 0,
+            sellingPriceTarget: sale.soldPrice || 0,
+            minPrice: sale.soldPrice || 0,
+            purchaseDate: sale.saleDate,
+            supplierOrSeller: {
+              name: 'Original Intake / Trade-in',
+              phone: '',
+              type: 'Trade-in Exchange'
+            },
+            status: 'sold',
+            saleRecord: sale,
+            createdAt: sale.saleDate,
+            updatedAt: sale.saleDate,
+          });
+        }
+      });
+    }
 
     return list.sort((a, b) => new Date(b.purchaseDate || b.createdAt).getTime() - new Date(a.purchaseDate || a.createdAt).getTime());
-  }, [inventory, sales]);
+  }, [inventory, sales, separatePurchaseView]);
 
   const soldCount = useMemo(() => purchasedHistory.filter((item) => isItemSold(item)).length, [purchasedHistory, isItemSold]);
   const inStockCount = useMemo(() => purchasedHistory.filter((item) => !isItemSold(item)).length, [purchasedHistory, isItemSold]);
@@ -188,7 +198,9 @@ export const BuyUsedMobileView: React.FC = () => {
         const matchesImei = (item.imei1 || '').toLowerCase().includes(q) || (item.imei2?.toLowerCase().includes(q) ?? false);
         const matchesSeller = (item.supplierOrSeller?.name || '').toLowerCase().includes(q) || 
           (item.supplierOrSeller?.phone?.toLowerCase().includes(q) ?? false) || 
-          (item.supplierOrSeller?.cnicOrGovId?.toLowerCase().includes(q) ?? false);
+          (item.supplierOrSeller?.cnicOrGovId?.toLowerCase().includes(q) ?? false) ||
+          (item.supplierOrSeller?.fatherName?.toLowerCase().includes(q) ?? false) ||
+          (item.supplierOrSeller?.address?.toLowerCase().includes(q) ?? false);
         const matchesBuyer = (sale?.customer?.name || '').toLowerCase().includes(q) || 
           (sale?.customer?.phone?.toLowerCase().includes(q) ?? false) || 
           (sale?.customer?.cnicOrGovId?.toLowerCase().includes(q) ?? false) || 
@@ -222,14 +234,17 @@ export const BuyUsedMobileView: React.FC = () => {
     setSellerCnic(`${p1}-${p2}-${p3}`);
   };
 
+  const [formError, setFormError] = useState<string | null>(null);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     if (!phoneName.trim()) {
-      alert('Please enter phone name/model.');
+      setFormError('Please enter phone name/model.');
       return;
     }
     if (!imei1.trim()) {
-      alert('Primary IMEI is required for device intake.');
+      setFormError('Primary IMEI is required for device intake.');
       return;
     }
 
@@ -462,7 +477,22 @@ export const BuyUsedMobileView: React.FC = () => {
       {/* Main Streamlined Intake Form */}
       {activeSubTab === 'form' && (
       <form onSubmit={handleSubmit} className="bg-[#12151E] p-5 rounded-2xl border border-slate-800/90 shadow-sm space-y-4 text-xs text-slate-200">
-        
+        {formError && (
+          <div className="p-3 bg-red-950/80 border border-red-500/60 rounded-xl text-red-200 text-xs font-semibold flex items-center justify-between shadow-lg">
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-red-400 animate-pulse" />
+              <span>{formError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setFormError(null)}
+              className="text-red-400 hover:text-white px-2 py-0.5 rounded cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
         {/* 1. Used or New */}
         <div>
           <label className="block text-[11px] font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
@@ -947,6 +977,54 @@ export const BuyUsedMobileView: React.FC = () => {
             </div>
           </div>
 
+          {/* Option: Separate Purchase Items from Sales */}
+          <div className="bg-[#12151E] p-3.5 rounded-xl border border-indigo-900/60 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-md">
+            <div className="flex items-center gap-3">
+              <div className={`p-2.5 rounded-xl ${separatePurchaseView ? 'bg-indigo-950 text-indigo-400 border border-indigo-800/60' : 'bg-slate-800 text-slate-300'}`}>
+                <Layers className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-bold text-xs sm:text-sm text-white">Purchase Intake Separation Option</span>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${separatePurchaseView ? 'bg-emerald-950 text-emerald-300 border border-emerald-700/60' : 'bg-slate-800 text-slate-300 border border-slate-700'}`}>
+                    {separatePurchaseView ? '● SEPARATE INTAKE (NO EFFECT FROM SALES)' : '○ COMBINED VIEW'}
+                  </span>
+                </div>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  {separatePurchaseView 
+                    ? 'Purchase items show separately as independent intake records. Selling a device preserves its purchase entry without altering seller or intake details.'
+                    : 'Shows combined resale buyer info and profit calculations alongside purchase entries.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 bg-[#0B0D14] p-1 rounded-xl border border-slate-800 shrink-0">
+              <button
+                type="button"
+                onClick={() => setSeparatePurchaseView(true)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  separatePurchaseView
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <Check className="w-3.5 h-3.5" />
+                <span>Show Purchases Separately</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSeparatePurchaseView(false)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  !separatePurchaseView
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                <span>Combined View</span>
+              </button>
+            </div>
+          </div>
+
           {/* Filter Bar & Search */}
           <div className="bg-[#12151E] p-3.5 rounded-xl border border-slate-800 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
             {/* Quick Status Filter Pills */}
@@ -1149,8 +1227,58 @@ export const BuyUsedMobileView: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Current Sold Data OR In Stock Status */}
-                      {isSold ? (
+                      {/* Column 3: Either Separated Purchase Record OR Combined Resale Data */}
+                      {separatePurchaseView ? (
+                        <div className="bg-[#0B0E14] p-2.5 rounded-lg border border-slate-800 space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                              <span>Intake & Police Verification</span>
+                            </span>
+                            <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded border ${
+                              isSold 
+                                ? 'bg-cyan-950/70 text-cyan-300 border-cyan-800/50' 
+                                : 'bg-emerald-950/70 text-emerald-300 border border-emerald-800/50'
+                            }`}>
+                              {isSold ? 'Sold (Intake Untouched)' : 'In Stock'}
+                            </span>
+                          </div>
+
+                          <div className="space-y-1 text-xs">
+                            <div className="flex justify-between items-center">
+                              <span className="text-slate-400 text-[10px]">Agreed Purchase Cost:</span>
+                              <span className="font-mono font-bold text-white text-xs">{formatCurrency(item.purchaseCost)}</span>
+                            </div>
+                            <div className="flex justify-between items-center">
+                              <span className="text-slate-400 text-[10px]">Target Resale Price:</span>
+                              <span className="font-mono text-emerald-400 text-xs font-semibold">{formatCurrency(item.sellingPriceTarget)}</span>
+                            </div>
+                            <div className="text-[10px] flex items-center gap-1 text-slate-300 pt-1 border-t border-slate-800">
+                              <CheckCircle2 className="w-3 h-3 text-emerald-400 shrink-0" />
+                              <span>Affidavit: {item.policeProtection?.affidavitSigned !== false ? 'Signed Legal Record' : 'Exempt'}</span>
+                            </div>
+                            {item.policeProtection?.policeStationJurisdiction && (
+                              <div className="text-[9px] text-slate-400 truncate">
+                                Police Station: {item.policeProtection.policeStationJurisdiction}
+                              </div>
+                            )}
+                          </div>
+
+                          {isSold && sale && (
+                            <div className="pt-1.5 border-t border-slate-800/80 flex items-center justify-between text-[10px]">
+                              <span className="text-slate-400">Sold: {new Date(sale.saleDate).toLocaleDateString()}</span>
+                              <button
+                                type="button"
+                                onClick={() => setSelectedInvoiceForModal(sale)}
+                                className="text-indigo-400 hover:text-indigo-300 hover:underline cursor-pointer font-mono font-bold"
+                                title="View sale invoice bill in POS"
+                              >
+                                {sale.invoiceNumber} ↗
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ) : isSold ? (
                         <div className="bg-[#101424] p-2.5 rounded-lg border border-indigo-800/60 space-y-1.5">
                           <div className="flex items-center justify-between">
                             <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1">
@@ -1270,6 +1398,17 @@ export const BuyUsedMobileView: React.FC = () => {
                             <span>Sell Device</span>
                           </button>
                         ) : null}
+
+                        {/* Purchase Voucher Button */}
+                        <button
+                          type="button"
+                          onClick={() => setSelectedPurchaseForVoucher(item)}
+                          className="px-2.5 py-1 bg-indigo-950/70 hover:bg-indigo-900 text-indigo-300 rounded-lg text-xs font-semibold flex items-center gap-1 border border-indigo-700/50 transition-colors cursor-pointer"
+                          title="Print / View Official Purchase Voucher"
+                        >
+                          <FileCheck2 className="w-3.5 h-3.5" />
+                          <span>Voucher</span>
+                        </button>
 
                         {item.policeProtection && (
                           <button
