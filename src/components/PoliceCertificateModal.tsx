@@ -14,7 +14,8 @@ import {
   Fingerprint,
   Calendar,
   Phone,
-  FileCheck
+  FileCheck,
+  ArrowLeft
 } from 'lucide-react';
 
 export const PoliceCertificateModal: React.FC = () => {
@@ -49,8 +50,17 @@ export const PoliceCertificateModal: React.FC = () => {
       <div className="bg-[#12151E] text-slate-200 rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-800 animate-in fade-in print:border-none print:shadow-none print:max-w-none print:rounded-none print:bg-white print:text-black">
         
         {/* Action Header - Hidden during print */}
-        <div className="bg-[#0B0D14] px-5 py-3.5 flex items-center justify-between border-b border-slate-800 print:hidden">
+        <div className="bg-[#0B0D14] px-5 py-3.5 flex items-center justify-between border-b border-slate-800 print:hidden gap-2">
           <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setSelectedPoliceCertDevice(null)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#171B26] hover:bg-[#1E2435] text-slate-200 hover:text-white border border-slate-700/80 text-xs font-bold transition-colors cursor-pointer shrink-0"
+              title="Go Back"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
             <div className="p-2 bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 rounded-lg">
               <ShieldCheck className="w-5 h-5" />
             </div>
@@ -160,10 +170,6 @@ export const PoliceCertificateModal: React.FC = () => {
                 <div className="flex justify-between py-0.5 border-b border-slate-800 print:border-gray-100">
                   <span className="text-slate-400 print:text-gray-600">Make & Model:</span>
                   <span className="font-bold text-white print:text-black">{item.brand} {item.model}</span>
-                </div>
-                <div className="flex justify-between py-0.5 border-b border-slate-800 print:border-gray-100">
-                  <span className="text-slate-400 print:text-gray-600">Storage & Color:</span>
-                  <span className="font-medium text-slate-200 print:text-black">{item.storage} • {item.color}</span>
                 </div>
                 <div className="flex justify-between py-0.5 border-b border-slate-800 print:border-gray-100">
                   <span className="text-slate-400 print:text-gray-600">Primary IMEI 1:</span>

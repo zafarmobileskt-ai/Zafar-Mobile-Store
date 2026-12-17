@@ -70,7 +70,7 @@ export const CustomersView: React.FC = () => {
   } = useShop();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [balanceFilter, setBalanceFilter] = useState<'all' | 'receivable' | 'payable' | 'overdue' | 'settled'>('all');
+  const [balanceFilter, setBalanceFilter] = useState<'all' | 'receivable' | 'payable' | 'overdue' | 'settled'>('receivable');
   const [phoneHistoryFilter, setPhoneHistoryFilter] = useState<'all' | 'has_phones' | 'multi_phones' | 'no_phones'>('all');
   const [selectedTagFilter, setSelectedTagFilter] = useState<string>('all');
   const [selectedBrandFilter, setSelectedBrandFilter] = useState<string>('all');
@@ -219,11 +219,14 @@ export const CustomersView: React.FC = () => {
     let overdueAmount = 0;
     let customersWithPhonesCount = 0;
     let totalPhonesPurchasedAll = 0;
+    let activeLedgerCount = 0;
+    let settledLedgerCount = 0;
 
     customers.forEach((c) => {
       const data = customerMetaMap.get(c.id);
       if (!data) return;
       const { ledger, totalPhonesCount } = data;
+      const hasLedgerHistory = (c.ledgerEntries?.length || 0) > 0 || (c.openingBalance?.amount || 0) > 0;
 
       if (totalPhonesCount > 0) {
         customersWithPhonesCount++;
@@ -233,9 +236,14 @@ export const CustomersView: React.FC = () => {
       if (ledger.balanceType === 'receivable') {
         totalReceivables += ledger.pendingReceivable;
         receivableCount++;
+        activeLedgerCount++;
       } else if (ledger.balanceType === 'payable') {
         totalPayables += ledger.pendingPayable;
         payableCount++;
+        activeLedgerCount++;
+      } else if (hasLedgerHistory) {
+        settledLedgerCount++;
+        activeLedgerCount++;
       }
 
       if (ledger.overdueCount > 0) {
@@ -253,6 +261,8 @@ export const CustomersView: React.FC = () => {
       overdueAmount,
       customersWithPhonesCount,
       totalPhonesPurchasedAll,
+      activeLedgerCount,
+      settledLedgerCount,
     };
   }, [customers, customerMetaMap]);
 
@@ -276,8 +286,11 @@ export const CustomersView: React.FC = () => {
 
         const meta = customerMetaMap.get(cust.id);
         const ledger = meta?.ledger;
+        const hasLedgerHistory = (cust.ledgerEntries?.length || 0) > 0 || (cust.openingBalance?.amount || 0) > 0;
+        const isSearching = searchQuery.trim().length >= 2;
+        const isViewingPhoneBuyers = phoneHistoryFilter === 'has_phones' || phoneHistoryFilter === 'multi_phones';
 
-        // Balance Filter
+        // Balance Filter (never show complete unlinked contact list in Receivable)
         if (balanceFilter === 'receivable') {
           if (ledger?.balanceType !== 'receivable') return false;
         } else if (balanceFilter === 'payable') {
@@ -285,7 +298,11 @@ export const CustomersView: React.FC = () => {
         } else if (balanceFilter === 'overdue') {
           if (!ledger || ledger.overdueCount === 0) return false;
         } else if (balanceFilter === 'settled') {
-          if (ledger?.balanceType !== 'settled') return false;
+          if (ledger?.balanceType !== 'settled' || !hasLedgerHistory) return false;
+        } else if (balanceFilter === 'all') {
+          if (!isSearching && !isViewingPhoneBuyers && ledger?.balanceType === 'settled' && !hasLedgerHistory) {
+            return false;
+          }
         }
 
         // Phone History Filter
@@ -386,14 +403,14 @@ export const CustomersView: React.FC = () => {
 
   const resetAllFilters = () => {
     setSearchQuery('');
-    setBalanceFilter('all');
+    setBalanceFilter('receivable');
     setPhoneHistoryFilter('all');
     setSelectedTagFilter('all');
     setSelectedBrandFilter('all');
     setSortBy('recent');
   };
 
-  const hasActiveFilters = searchQuery || balanceFilter !== 'all' || phoneHistoryFilter !== 'all' || selectedTagFilter !== 'all' || selectedBrandFilter !== 'all' || sortBy !== 'recent';
+  const hasActiveFilters = Boolean(searchQuery || balanceFilter !== 'receivable' || phoneHistoryFilter !== 'all' || selectedTagFilter !== 'all' || selectedBrandFilter !== 'all' || sortBy !== 'recent');
 
   return (
     <div id="customers-management-view" className="space-y-6">
@@ -414,7 +431,7 @@ export const CustomersView: React.FC = () => {
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Track customer profiles, phone purchase histories, IMEIs, contact details & Khata credit ledgers
+              Track customer profiles, phone purchase histories, IMEIs, contact details & Receivable credit ledgers
             </p>
           </div>
         </div>
@@ -461,7 +478,7 @@ export const CustomersView: React.FC = () => {
             <span className="hidden sm:inline">Import</span>
           </button>
 
-          {/* Quick Khata Entry */}
+          {/* Quick Receivable Entry */}
           <button
             id="quick-khata-entry-btn"
             onClick={() => {
@@ -472,7 +489,7 @@ export const CustomersView: React.FC = () => {
             className="px-3 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-bold flex items-center gap-1.5 shadow-2xs transition-colors"
           >
             <BookOpen className="w-4 h-4 text-amber-600" />
-            <span className="hidden sm:inline">+ Khata</span>
+            <span className="hidden sm:inline">+ Receivable</span>
           </button>
 
           {/* Export Customers to Excel */}
@@ -521,7 +538,10 @@ export const CustomersView: React.FC = () => {
 
         {/* Active Phone Buyers */}
         <div 
-          onClick={() => setPhoneHistoryFilter('has_phones')}
+          onClick={() => {
+            setBalanceFilter('all');
+            setPhoneHistoryFilter('has_phones');
+          }}
           className={`p-4 rounded-2xl border transition-all cursor-pointer shadow-2xs ${
             phoneHistoryFilter === 'has_phones'
               ? 'bg-emerald-50 border-emerald-400 ring-2 ring-emerald-400'
@@ -542,7 +562,10 @@ export const CustomersView: React.FC = () => {
 
         {/* Total Receivables (Lene Hain) */}
         <div 
-          onClick={() => setBalanceFilter('receivable')}
+          onClick={() => {
+            setPhoneHistoryFilter('all');
+            setBalanceFilter('receivable');
+          }}
           className={`p-4 rounded-2xl border transition-all cursor-pointer shadow-2xs ${
             balanceFilter === 'receivable' 
               ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-400' 
@@ -561,7 +584,10 @@ export const CustomersView: React.FC = () => {
 
         {/* Total Payables (Dene Hain) */}
         <div 
-          onClick={() => setBalanceFilter('payable')}
+          onClick={() => {
+            setPhoneHistoryFilter('all');
+            setBalanceFilter('payable');
+          }}
           className={`p-4 rounded-2xl border transition-all cursor-pointer shadow-2xs ${
             balanceFilter === 'payable' 
               ? 'bg-blue-50 border-blue-400 ring-2 ring-blue-400' 
@@ -589,22 +615,18 @@ export const CustomersView: React.FC = () => {
           {/* Phone Purchase History Filters */}
           <div className="flex items-center gap-1.5 overflow-x-auto">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">Phone History:</span>
-            
-            <button
-              type="button"
-              onClick={() => setPhoneHistoryFilter('all')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
-                phoneHistoryFilter === 'all' 
-                  ? 'bg-slate-900 text-white' 
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              All ({customers.length})
-            </button>
 
             <button
               type="button"
-              onClick={() => setPhoneHistoryFilter('has_phones')}
+              onClick={() => {
+                if (phoneHistoryFilter === 'has_phones') {
+                  setPhoneHistoryFilter('all');
+                  setBalanceFilter('receivable');
+                } else {
+                  setBalanceFilter('all');
+                  setPhoneHistoryFilter('has_phones');
+                }
+              }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 phoneHistoryFilter === 'has_phones' 
                   ? 'bg-emerald-600 text-white' 
@@ -617,7 +639,15 @@ export const CustomersView: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setPhoneHistoryFilter('multi_phones')}
+              onClick={() => {
+                if (phoneHistoryFilter === 'multi_phones') {
+                  setPhoneHistoryFilter('all');
+                  setBalanceFilter('receivable');
+                } else {
+                  setBalanceFilter('all');
+                  setPhoneHistoryFilter('multi_phones');
+                }
+              }}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors flex items-center gap-1.5 ${
                 phoneHistoryFilter === 'multi_phones' 
                   ? 'bg-indigo-600 text-white' 
@@ -627,39 +657,18 @@ export const CustomersView: React.FC = () => {
               <Layers className="w-3.5 h-3.5" />
               <span>Repeat Phone Buyers (2+)</span>
             </button>
-
-            <button
-              type="button"
-              onClick={() => setPhoneHistoryFilter('no_phones')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-colors ${
-                phoneHistoryFilter === 'no_phones' 
-                  ? 'bg-slate-700 text-white' 
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              No Phones Yet ({customers.length - globalMetrics.customersWithPhonesCount})
-            </button>
           </div>
 
-          {/* Khata Balance Filter Tabs */}
+          {/* Receivable Balance Filter Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">Khata:</span>
-            
-            <button
-              type="button"
-              onClick={() => setBalanceFilter('all')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
-                balanceFilter === 'all' 
-                  ? 'bg-slate-800 text-white' 
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              All Khata
-            </button>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">Receivable:</span>
 
             <button
               type="button"
-              onClick={() => setBalanceFilter('receivable')}
+              onClick={() => {
+                setPhoneHistoryFilter('all');
+                setBalanceFilter('receivable');
+              }}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${
                 balanceFilter === 'receivable' 
                   ? 'bg-amber-600 text-white' 
@@ -672,7 +681,10 @@ export const CustomersView: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setBalanceFilter('payable')}
+              onClick={() => {
+                setPhoneHistoryFilter('all');
+                setBalanceFilter('payable');
+              }}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors flex items-center gap-1 ${
                 balanceFilter === 'payable' 
                   ? 'bg-blue-600 text-white' 
@@ -685,14 +697,32 @@ export const CustomersView: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setBalanceFilter('settled')}
+              onClick={() => {
+                setPhoneHistoryFilter('all');
+                setBalanceFilter('settled');
+              }}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
                 balanceFilter === 'settled' 
                   ? 'bg-emerald-600 text-white' 
                   : 'bg-emerald-50 text-emerald-900 hover:bg-emerald-100'
               }`}
             >
-              Settled ($0)
+              Settled Ledger ({globalMetrics.settledLedgerCount})
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setPhoneHistoryFilter('all');
+                setBalanceFilter('all');
+              }}
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors ${
+                balanceFilter === 'all' && phoneHistoryFilter === 'all'
+                  ? 'bg-slate-800 text-white' 
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              All Ledger ({globalMetrics.activeLedgerCount})
             </button>
           </div>
         </div>
@@ -788,7 +818,7 @@ export const CustomersView: React.FC = () => {
               )}
               {balanceFilter !== 'all' && (
                 <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-100">
-                  Khata: {balanceFilter}
+                  Receivable: {balanceFilter}
                 </span>
               )}
               {selectedTagFilter !== 'all' && (
@@ -819,21 +849,48 @@ export const CustomersView: React.FC = () => {
       {filteredCustomers.length === 0 ? (
         <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3 shadow-xs">
           <Users className="w-12 h-12 text-slate-300 mx-auto" />
-          <h3 className="text-base font-bold text-slate-800">No Customers Found</h3>
+          <h3 className="text-base font-bold text-slate-800">
+            {balanceFilter === 'receivable' && !hasActiveFilters
+              ? 'No Pending Receivables'
+              : 'No Matching Records Found'}
+          </h3>
           <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
-            {hasActiveFilters
+            {searchQuery.trim().length >= 2 && balanceFilter !== 'all'
+              ? 'No receivable matches found. You can search across all contacts for this query or add a new Receivable entry.'
+              : hasActiveFilters
               ? 'No customer records match your current search terms or filters. Try clearing your search or resetting filters.'
-              : 'Start by importing your phone contacts or adding your first customer to build your shop customer directory.'}
+              : 'Only customers with active Receivable balances appear here (complete contact list is hidden). Use "+ Receivable" or type 2+ characters in search to look up any contact.'}
           </p>
-          <div className="flex items-center justify-center gap-3 pt-2">
+          <div className="flex items-center justify-center gap-3 pt-2 flex-wrap">
+            {searchQuery.trim().length >= 2 && balanceFilter !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setBalanceFilter('all')}
+                className="px-4 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-xl text-xs font-bold transition-colors"
+              >
+                Search All Contacts for &ldquo;{searchQuery.trim()}&rdquo;
+              </button>
+            )}
             {hasActiveFilters && (
               <button
                 onClick={resetAllFilters}
                 className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition-colors"
               >
-                Reset Filters
+                Back to Receivables
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCustomerForLedger(null);
+                setLedgerInitialType('debit');
+                setIsAddLedgerModalOpen(true);
+              }}
+              className="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>+ Receivable Entry</span>
+            </button>
             <button
               onClick={() => {
                 setCustomerToEdit(null);
@@ -858,7 +915,7 @@ export const CustomersView: React.FC = () => {
                   <th className="py-3.5 px-4">Contact Info</th>
                   <th className="py-3.5 px-4">Purchased Phones</th>
                   <th className="py-3.5 px-4 text-right">Lifetime Spend</th>
-                  <th className="py-3.5 px-4 text-center">Khata Balance</th>
+                  <th className="py-3.5 px-4 text-center">Receivable Balance</th>
                   <th className="py-3.5 px-4 text-center">Actions</th>
                 </tr>
               </thead>
@@ -1236,7 +1293,7 @@ export const CustomersView: React.FC = () => {
                   <div className="p-3 rounded-xl border bg-slate-50/80 flex items-center justify-between gap-2">
                     <div className="space-y-0.5">
                       <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">
-                        Khata Balance
+                        Receivable Balance
                       </div>
                       <div className={`text-sm font-extrabold flex items-center gap-1.5 ${ledgerStatus.colorClass}`}>
                         <span>{ledgerStatus.statusText}</span>
@@ -1305,7 +1362,7 @@ export const CustomersView: React.FC = () => {
                   <button
                     onClick={() => setSelectedCustomerForModal(cust)}
                     className="p-2 rounded-xl bg-white border border-slate-200 hover:bg-indigo-50 hover:border-indigo-300 text-slate-700 hover:text-indigo-600 transition-colors shadow-2xs"
-                    title="View Full Profile, Phone History & Khata"
+                    title="View Full Profile, Phone History & Receivable"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>

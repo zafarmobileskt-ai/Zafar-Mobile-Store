@@ -87,61 +87,345 @@ html.theme-high-contrast border-slate-800 {
 }
 
 /* =========================================================================
-   3. THEME: LIGHT MODE (Daylight Clean - Pure White Canvas, Bold Dark Text)
+   3. THEME: LIGHT MODE (Daylight Clean - Crisp White Canvas, Bold Dark Text)
    ========================================================================= */
 html.theme-light {
   color-scheme: light;
 }
 html.theme-light,
 html.theme-light body {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+html.theme-light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+html.theme-light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+}
+html.theme-light ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Primary page canvas & header/footer/nav chrome */
+html.theme-light .bg-\[\#0A0B0E\],
+html.theme-light .bg-\[\#0A0B0E\]\/95,
+html.theme-light .bg-\[\#090a0f\],
+html.theme-light .bg-\[\#090C14\],
+html.theme-light .bg-\[\#0b0d13\],
+html.theme-light .bg-\[\#0B0D14\],
+html.theme-light .bg-\[\#0B0D14\]\/90,
+html.theme-light .bg-\[\#0B0D15\],
+html.theme-light .bg-\[\#0c0e15\]\/95,
+html.theme-light .bg-\[\#0e1017\],
+html.theme-light .bg-\[\#0E1017\],
+html.theme-light .bg-\[\#0E1017\]\/60,
+html.theme-light .bg-\[\#0E1017\]\/80,
+html.theme-light .bg-\[\#10121A\],
+html.theme-light .bg-slate-950,
+html.theme-light .bg-slate-950\/40,
+html.theme-light .bg-slate-950\/50,
+html.theme-light .bg-slate-950\/60,
+html.theme-light .bg-slate-950\/70,
+html.theme-light .bg-slate-950\/80 {
   background-color: #f8fafc !important;
   color: #0f172a !important;
 }
-html.theme-light .bg-\[\#0A0B0E\],
+
+/* Primary elevated cards & modals */
 html.theme-light .bg-\[\#0D0F16\],
-html.theme-light .bg-\[\#10121A\],
+html.theme-light .bg-\[\#11141E\],
+html.theme-light .bg-\[\#111420\],
 html.theme-light .bg-\[\#12151E\],
+html.theme-light .bg-\[\#12151E\]\/60,
+html.theme-light .bg-\[\#12151F\],
+html.theme-light .bg-\[\#121622\],
+html.theme-light .bg-\[\#131620\],
+html.theme-light .bg-\[\#131622\],
+html.theme-light .bg-\[\#131926\],
+html.theme-light .bg-\[\#141722\],
+html.theme-light .bg-\[\#141722\]\/80,
 html.theme-light .bg-\[\#141724\],
+html.theme-light .bg-\[\#141824\],
+html.theme-light .bg-\[\#141826\],
+html.theme-light .bg-\[\#151824\],
+html.theme-light .bg-\[\#151924\],
+html.theme-light .bg-\[\#151926\],
 html.theme-light .bg-\[\#161922\],
 html.theme-light .bg-\[\#161924\],
-html.theme-light .bg-\[\#171B26\],
-html.theme-light .bg-\[\#1C202F\],
-html.theme-light .bg-\[\#1a1e2d\],
+html.theme-light .bg-\[\#161A26\],
 html.theme-light .bg-slate-900,
-html.theme-light .bg-slate-950 {
+html.theme-light .bg-slate-900\/40,
+html.theme-light .bg-slate-900\/60,
+html.theme-light .bg-slate-900\/80,
+html.theme-light .bg-slate-900\/90,
+html.theme-light .bg-slate-900\/95 {
   background-color: #ffffff !important;
   color: #0f172a !important;
 }
 
+/* Secondary nested containers, table cells, hover states & chips */
+html.theme-light .bg-\[\#06080F\],
+html.theme-light .bg-\[\#07090F\],
+html.theme-light .bg-\[\#08130F\],
+html.theme-light .bg-\[\#0A0C13\],
+html.theme-light .bg-\[\#0A0D15\],
+html.theme-light .bg-\[\#0A1610\],
+html.theme-light .bg-\[\#0B0E14\],
+html.theme-light .bg-\[\#0B0E17\],
+html.theme-light .bg-\[\#0B0E17\]\/60,
+html.theme-light .bg-\[\#0C0F17\],
+html.theme-light .bg-\[\#0C101A\],
+html.theme-light .bg-\[\#0C1220\],
+html.theme-light .bg-\[\#0D1017\],
+html.theme-light .bg-\[\#0D111A\],
+html.theme-light .bg-\[\#0D1424\],
+html.theme-light .bg-\[\#0E1118\],
+html.theme-light .bg-\[\#0E1119\],
+html.theme-light .bg-\[\#0E121C\],
+html.theme-light .bg-\[\#0E121D\],
+html.theme-light .bg-\[\#0E1B17\],
+html.theme-light .bg-\[\#0F0E1D\],
+html.theme-light .bg-\[\#0F1118\],
+html.theme-light .bg-\[\#0F121B\],
+html.theme-light .bg-\[\#0F121C\],
+html.theme-light .bg-\[\#10131B\],
+html.theme-light .bg-\[\#10131C\],
+html.theme-light .bg-\[\#10131D\],
+html.theme-light .bg-\[\#10141D\],
+html.theme-light .bg-\[\#101424\],
+html.theme-light .bg-\[\#101524\],
+html.theme-light .bg-\[\#10192A\],
+html.theme-light .bg-\[\#121b22\],
+html.theme-light .bg-\[\#12221A\],
+html.theme-light .bg-\[\#151426\],
+html.theme-light .bg-\[\#161D2B\],
+html.theme-light .bg-\[\#171B26\],
+html.theme-light .bg-\[\#171B26\]\/80,
+html.theme-light .bg-\[\#171D2B\],
+html.theme-light .bg-\[\#181D2E\],
+html.theme-light .bg-\[\#181F2E\],
+html.theme-light .bg-\[\#182632\],
+html.theme-light .bg-\[\#191E2C\],
+html.theme-light .bg-\[\#1A1E2B\],
+html.theme-light .bg-\[\#1A1E2C\],
+html.theme-light .bg-\[\#1a1e2d\],
+html.theme-light .bg-\[\#1A1F2C\],
+html.theme-light .bg-\[\#1A2234\],
+html.theme-light .bg-\[\#1B202E\],
+html.theme-light .bg-\[\#1b2030\],
+html.theme-light .bg-\[\#1B2130\],
+html.theme-light .bg-\[\#1B2232\],
+html.theme-light .bg-\[\#1C1A12\],
+html.theme-light .bg-\[\#1C202D\],
+html.theme-light .bg-\[\#1c2130\],
+html.theme-light .bg-\[\#1C2130\],
+html.theme-light .bg-\[\#1C2234\],
+html.theme-light .bg-\[\#1C2333\],
+html.theme-light .bg-\[\#1D2230\],
+html.theme-light .bg-\[\#1e2333\],
+html.theme-light .bg-\[\#1E2333\],
+html.theme-light .bg-\[\#1E2435\],
+html.theme-light .bg-\[\#1E2536\],
+html.theme-light .bg-\[\#1f2433\],
+html.theme-light .bg-\[\#1F2536\],
+html.theme-light .bg-\[\#1F2538\],
+html.theme-light .bg-\[\#1F2637\],
+html.theme-light .bg-\[\#20293D\],
+html.theme-light .bg-\[\#222736\],
+html.theme-light .bg-\[\#222738\],
+html.theme-light .bg-\[\#222C44\],
+html.theme-light .bg-\[\#23293A\],
+html.theme-light .bg-\[\#23293B\],
+html.theme-light .bg-\[\#242A3D\],
+html.theme-light .bg-\[\#242C40\],
+html.theme-light .bg-\[\#252C40\],
+html.theme-light .bg-\[\#252D3F\],
+html.theme-light .bg-\[\#252E42\],
+html.theme-light .bg-\[\#273046\],
+html.theme-light .bg-\[\#293249\],
+html.theme-light .bg-\[\#2A324A\],
+html.theme-light .bg-\[\#2A344E\],
+html.theme-light .bg-\[\#2B354C\],
+html.theme-light .bg-slate-800,
+html.theme-light .bg-slate-800\/30,
+html.theme-light .bg-slate-800\/40,
+html.theme-light .bg-slate-800\/60,
+html.theme-light .bg-slate-800\/80 {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+/* Dark gradient banners converted to clean light banners */
+html.theme-light .from-\[\#121520\],
+html.theme-light .from-\[\#111624\],
+html.theme-light .from-\[\#181D2C\],
+html.theme-light .via-\[\#131724\],
+html.theme-light .via-\[\#131926\],
+html.theme-light .via-\[\#151926\],
+html.theme-light .via-\[\#161B26\],
+html.theme-light .via-\[\#161B2E\],
+html.theme-light .via-\[\#171B26\],
+html.theme-light .to-\[\#0A0D14\],
+html.theme-light .to-\[\#121520\],
+html.theme-light .to-\[\#131620\],
+html.theme-light .to-\[\#131724\],
+html.theme-light .to-\[\#131926\],
+html.theme-light .to-\[\#151926\],
+html.theme-light .to-\[\#161B26\],
+html.theme-light .to-\[\#171B26\] {
+  background-image: none !important;
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Dark tinted status panels & badges -> soft light pastel badges */
+html.theme-light [class*="bg-emerald-950"],
+html.theme-light [class*="bg-emerald-900"] {
+  background-color: #ecfdf5 !important;
+}
+html.theme-light [class*="bg-blue-950"],
+html.theme-light [class*="bg-blue-900"] {
+  background-color: #eff6ff !important;
+}
+html.theme-light [class*="bg-indigo-950"],
+html.theme-light [class*="bg-indigo-900"] {
+  background-color: #eef2ff !important;
+}
+html.theme-light [class*="bg-amber-950"],
+html.theme-light [class*="bg-amber-900"] {
+  background-color: #fffbeb !important;
+}
+html.theme-light [class*="bg-rose-950"],
+html.theme-light [class*="bg-rose-900"],
+html.theme-light [class*="bg-red-950"] {
+  background-color: #fff1f2 !important;
+}
+html.theme-light [class*="bg-cyan-950"] {
+  background-color: #ecfeff !important;
+}
+html.theme-light [class*="bg-purple-950"],
+html.theme-light [class*="bg-purple-900"] {
+  background-color: #faf5ff !important;
+}
+
 /* Card and container borders in Light Mode */
-html.theme-light .border-slate-800,
-html.theme-light .border-slate-800\/80,
-html.theme-light .border-slate-800\/90,
-html.theme-light .border-slate-700,
-html.theme-light .border-slate-700\/80 {
+html.theme-light [class*="border-slate-800"],
+html.theme-light [class*="border-slate-700"] {
   border-color: #cbd5e1 !important;
+}
+html.theme-light [class*="divide-slate-800"] > :not(:first-child) {
+  border-color: #e2e8f0 !important;
 }
 
 /* Text overrides in Light Mode */
 html.theme-light .text-white {
   color: #0f172a !important;
 }
+html.theme-light .text-slate-100,
 html.theme-light .text-slate-200,
 html.theme-light .text-slate-300 {
   color: #1e293b !important;
 }
 html.theme-light .text-slate-400 {
-  color: #334155 !important;
+  color: #475569 !important;
 }
 html.theme-light .text-slate-500 {
-  color: #475569 !important;
+  color: #64748b !important;
+}
+
+/* Accent text contrast boost on light surfaces */
+html.theme-light .text-emerald-200,
+html.theme-light .text-emerald-300,
+html.theme-light .text-emerald-400 {
+  color: #047857 !important;
+}
+html.theme-light .text-blue-200,
+html.theme-light .text-blue-300,
+html.theme-light .text-blue-400,
+html.theme-light .text-sky-300,
+html.theme-light .text-sky-400 {
+  color: #1d4ed8 !important;
+}
+html.theme-light .text-indigo-200,
+html.theme-light .text-indigo-300,
+html.theme-light .text-indigo-400 {
+  color: #4338ca !important;
+}
+html.theme-light .text-cyan-200,
+html.theme-light .text-cyan-300,
+html.theme-light .text-cyan-400 {
+  color: #0e7490 !important;
+}
+html.theme-light .text-amber-200,
+html.theme-light .text-amber-300,
+html.theme-light .text-amber-400 {
+  color: #b45309 !important;
+}
+html.theme-light .text-rose-200,
+html.theme-light .text-rose-300,
+html.theme-light .text-rose-400,
+html.theme-light .text-red-200,
+html.theme-light .text-red-300,
+html.theme-light .text-red-400 {
+  color: #be123c !important;
+}
+html.theme-light .text-purple-200,
+html.theme-light .text-purple-300,
+html.theme-light .text-purple-400 {
+  color: #7e22ce !important;
+}
+
+/* Preserve white text inside solid primary action buttons & active nav gradients */
+html.theme-light [class~="bg-blue-600"],
+html.theme-light [class~="bg-blue-600"] *,
+html.theme-light .bg-blue-600\/90,
+html.theme-light .bg-blue-600\/90 *,
+html.theme-light [class~="bg-blue-500"],
+html.theme-light [class~="bg-blue-500"] *,
+html.theme-light [class~="bg-emerald-600"],
+html.theme-light [class~="bg-emerald-600"] *,
+html.theme-light .bg-emerald-600\/90,
+html.theme-light .bg-emerald-600\/90 *,
+html.theme-light [class~="bg-emerald-700"],
+html.theme-light [class~="bg-emerald-700"] *,
+html.theme-light [class~="bg-indigo-600"],
+html.theme-light [class~="bg-indigo-600"] *,
+html.theme-light [class~="bg-amber-600"],
+html.theme-light [class~="bg-amber-600"] *,
+html.theme-light .bg-amber-600\/95,
+html.theme-light .bg-amber-600\/95 *,
+html.theme-light [class~="bg-purple-600"],
+html.theme-light [class~="bg-purple-600"] *,
+html.theme-light [class~="bg-rose-600"],
+html.theme-light [class~="bg-rose-600"] *,
+html.theme-light [class~="bg-red-600"],
+html.theme-light [class~="bg-red-600"] *,
+html.theme-light [class~="from-sky-600"],
+html.theme-light [class~="from-sky-600"] *,
+html.theme-light [class~="from-emerald-600"],
+html.theme-light [class~="from-emerald-600"] *,
+html.theme-light [class~="from-amber-600"],
+html.theme-light [class~="from-amber-600"] *,
+html.theme-light [class~="from-purple-600"],
+html.theme-light [class~="from-purple-600"] *,
+html.theme-light [class~="from-rose-600"],
+html.theme-light [class~="from-rose-600"] *,
+html.theme-light [class~="from-blue-600"],
+html.theme-light [class~="from-blue-600"] *,
+html.theme-light [class~="from-indigo-700"],
+html.theme-light [class~="from-indigo-700"] *,
+html.theme-light [class~="from-slate-700"],
+html.theme-light [class~="from-slate-700"] * {
+  color: #ffffff !important;
 }
 
 /* Inputs & Form controls in Light Mode */
 html.theme-light input,
 html.theme-light select,
 html.theme-light textarea {
-  background-color: #f1f5f9 !important;
+  background-color: #f8fafc !important;
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
 }
@@ -151,8 +435,9 @@ html.theme-light ::placeholder {
 
 /* Modal backgrounds in Light Mode */
 html.theme-light .bg-black\/80,
+html.theme-light .bg-black\/85,
 html.theme-light .bg-black\/75 {
-  background-color: rgba(15, 23, 42, 0.6) !important;
+  background-color: rgba(15, 23, 42, 0.55) !important;
 }
 
 /* =========================================================================

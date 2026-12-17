@@ -35,7 +35,8 @@ import {
   Layers,
   ArrowUpRight,
   ShoppingCart,
-  FileCheck2
+  FileCheck2,
+  ArrowLeft
 } from 'lucide-react';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
 
@@ -110,7 +111,6 @@ export const BuyUsedMobileView: React.FC = () => {
   const [recentlyAddedDevice, setRecentlyAddedDevice] = useState<MobileItem | null>(null);
 
   const popularBrands = ['Apple', 'Samsung', 'Xiaomi', 'Vivo', 'Oppo', 'OnePlus', 'Realme', 'Infinix', 'Tecno', 'Other'];
-  const popularStorages = ['64GB', '128GB', '256GB', '512GB', '1TB'];
 
   const handleCopyImei = (imei: string) => {
     navigator.clipboard.writeText(imei);
@@ -378,40 +378,53 @@ export const BuyUsedMobileView: React.FC = () => {
       </div>
 
       {/* Primary Section Switcher Tabs */}
-      <div className="flex items-center gap-2 border-b border-slate-800 pb-2">
-        <button
-          type="button"
-          onClick={() => setActiveSubTab('form')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-            activeSubTab === 'form'
-              ? 'bg-blue-600 text-white shadow-lg shadow-blue-950/40'
-              : 'bg-[#12151E] text-slate-400 hover:text-slate-200 hover:bg-[#1A1F2C] border border-slate-800'
-          }`}
-        >
-          <PlusCircle className="w-4 h-4" />
-          <span>New Mobile Intake Form</span>
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2">
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('form')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeSubTab === 'form'
+                ? 'bg-blue-600 text-white shadow-lg shadow-blue-950/40'
+                : 'bg-[#12151E] text-slate-400 hover:text-slate-200 hover:bg-[#1A1F2C] border border-slate-800'
+            }`}
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>New Mobile Intake Form</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveSubTab('history')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-            activeSubTab === 'history'
-              ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-950/40'
-              : 'bg-[#12151E] text-slate-400 hover:text-slate-200 hover:bg-[#1A1F2C] border border-slate-800'
-          }`}
-        >
-          <History className="w-4 h-4" />
-          <span>Purchase & Intake History</span>
-          <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-950 text-indigo-300 border border-indigo-700/60 font-mono">
-            {purchasedHistory.length}
-          </span>
-          {soldCount > 0 && (
-            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-700/60 font-semibold">
-              {soldCount} Sold
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('history')}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+              activeSubTab === 'history'
+                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-950/40'
+                : 'bg-[#12151E] text-slate-400 hover:text-slate-200 hover:bg-[#1A1F2C] border border-slate-800'
+            }`}
+          >
+            <History className="w-4 h-4" />
+            <span>Purchase & Intake History</span>
+            <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-indigo-950 text-indigo-300 border border-indigo-700/60 font-mono">
+              {purchasedHistory.length}
             </span>
-          )}
-        </button>
+            {soldCount > 0 && (
+              <span className="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-700/60 font-semibold">
+                {soldCount} Sold
+              </span>
+            )}
+          </button>
+        </div>
+
+        {activeSubTab === 'history' && (
+          <button
+            type="button"
+            onClick={() => setActiveSubTab('form')}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#171B26] hover:bg-[#1D2230] text-slate-200 hover:text-white border border-slate-700/80 text-xs font-bold transition-colors cursor-pointer"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Intake Form</span>
+          </button>
+        )}
       </div>
 
       {savedSuccess && recentlyAddedDevice && (
@@ -827,38 +840,14 @@ export const BuyUsedMobileView: React.FC = () => {
           >
             <span className="flex items-center gap-1.5">
               <span>➕</span>
-              <span>Optional Details (Storage, Color, Battery Health, Notes)</span>
+              <span>Optional Details (Network, Condition, Battery Health, Notes)</span>
             </span>
             {showAdvanced ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
 
           {showAdvanced && (
             <div className="p-3.5 border-t border-slate-800 space-y-3 bg-[#12151E]">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                <div>
-                  <label className="block text-[10px] text-slate-400 mb-1">Storage</label>
-                  <select
-                    value={storage}
-                    onChange={(e) => setStorage(e.target.value)}
-                    className="w-full px-2.5 py-1.5 bg-[#171B26] border border-slate-700 rounded-lg text-xs text-white outline-none"
-                  >
-                    {popularStorages.map((s) => (
-                      <option key={s} value={s}>{s}</option>
-                    ))}
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] text-slate-400 mb-1">Color</label>
-                  <input
-                    type="text"
-                    placeholder="e.g. Space Gray, Silver"
-                    value={color}
-                    onChange={(e) => setColor(e.target.value)}
-                    className="w-full px-2.5 py-1.5 bg-[#171B26] border border-slate-700 rounded-lg text-xs text-white outline-none"
-                  />
-                </div>
-
+              <div className="grid grid-cols-1 gap-2.5">
                 <div>
                   <label className="block text-[10px] text-slate-400 mb-1">Network Status</label>
                   <select
@@ -1152,11 +1141,11 @@ export const BuyUsedMobileView: React.FC = () => {
                               {isSold ? 'SOLD OUT' : 'IN STOCK'}
                             </span>
                           </div>
-                          <div className="text-[11px] text-slate-400 mt-0.5">
-                            {item.storage && <span>{item.storage} • </span>}
-                            {item.color && <span>{item.color}</span>}
-                            {item.conditionGrade && <span> • {item.conditionGrade}</span>}
-                          </div>
+                          {item.conditionGrade && (
+                            <div className="text-[11px] text-slate-400 mt-0.5">
+                              <span>{item.conditionGrade}</span>
+                            </div>
+                          )}
                         </div>
                       </div>
 

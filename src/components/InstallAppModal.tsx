@@ -28,7 +28,8 @@ import {
   FileText,
   ChevronDown,
   ChevronUp,
-  AlertCircle
+  AlertCircle,
+  ArrowLeft
 } from 'lucide-react';
 
 export const InstallAppModal: React.FC = () => {
@@ -333,8 +334,17 @@ pause
       <div className="bg-[#11141E] border border-slate-700/80 rounded-2xl w-full max-w-3xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden text-slate-200">
         
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-[#151924]">
+        <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-[#151924] gap-2">
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setIsInstallModalOpen(false)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1D2230] hover:bg-[#252B3D] text-slate-200 hover:text-white border border-slate-700/80 text-xs font-bold transition-colors cursor-pointer shrink-0"
+              title="Go Back"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
             <div className="p-2.5 bg-blue-950/80 border border-blue-600/50 rounded-xl text-blue-400">
               <Laptop className="w-5 h-5" />
             </div>

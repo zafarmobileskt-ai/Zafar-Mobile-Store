@@ -24,7 +24,8 @@ import {
   ShieldCheck,
   Calendar,
   RotateCcw,
-  Edit3
+  Edit3,
+  ArrowLeft
 } from 'lucide-react';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
 
@@ -303,8 +304,17 @@ export const AddDeviceModal: React.FC = () => {
       <div className="bg-[#12151E] rounded-2xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-800 animate-in fade-in">
         
         {/* Header */}
-        <div className="bg-[#0B0D14] text-white px-5 py-3.5 flex items-center justify-between border-b border-slate-800">
+        <div className="bg-[#0B0D14] text-white px-5 py-3.5 flex items-center justify-between border-b border-slate-800 gap-2">
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleClose}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#171B26] hover:bg-[#1E2435] text-slate-200 hover:text-white border border-slate-700/80 text-xs font-bold transition-colors cursor-pointer shrink-0"
+              title="Go Back"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
             <div className={`p-2 rounded-lg text-white ${isEditing ? 'bg-amber-600' : 'bg-blue-600'}`}>
               {isEditing ? <Edit3 className="w-5 h-5" /> : <PlusCircle className="w-5 h-5" />}
             </div>

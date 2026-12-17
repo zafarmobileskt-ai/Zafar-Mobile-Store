@@ -46,7 +46,7 @@ const COMMON_TAGS = [
   'VIP Buyer',
   'Repeat Buyer',
   'Trade-in Regular',
-  'Credit / Khata Account',
+  'Credit / Receivable Account',
   'Dealer / Wholesale',
   'New Customer',
   'Priority Lead',
@@ -299,7 +299,7 @@ export const AddEditCustomerModal: React.FC<AddEditCustomerModalProps> = ({
                 {customerToEdit ? `Edit Customer: ${customerToEdit.name}` : 'Add New Customer Profile'}
               </h2>
               <p className="text-xs text-slate-300">
-                Capture contact info, opening credit/debit balances (Khata), and device preferences
+                Capture contact info, opening credit/debit balances (Receivable), and device preferences
               </p>
             </div>
           </div>
@@ -455,12 +455,12 @@ export const AddEditCustomerModal: React.FC<AddEditCustomerModalProps> = ({
             </div>
           </div>
 
-          {/* Section 2: Credit / Debit Opening Balance (Khata Initial State) */}
+          {/* Section 2: Credit / Debit Opening Balance (Receivable Initial State) */}
           <div className="space-y-4 pt-3 border-t border-slate-200 bg-amber-50/40 p-4 rounded-2xl border border-amber-200/80">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4 text-amber-600" />
-                <span>2. Opening Credit / Debit Balance (Khata / Udhar)</span>
+                <span>2. Opening Credit / Debit Balance (Receivable / Payable)</span>
               </h3>
               <span className="text-[11px] text-amber-800 font-medium">Optional initial balance</span>
             </div>

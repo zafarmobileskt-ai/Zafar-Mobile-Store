@@ -87,6 +87,8 @@ export const SettingsView: React.FC = () => {
   const {
     textColorTheme,
     setTextColorTheme,
+    isLightMode,
+    toggleThemeMode,
     textSize,
     setTextSize,
     language,
@@ -162,7 +164,7 @@ export const SettingsView: React.FC = () => {
   };
 
   const handleRestoreWithGmail = async (snapshotId?: string) => {
-    if (!window.confirm(`Are you sure you want to restore records for ${gmailRestoreEmail}? All inventory devices, sales invoices, and customer Khata ledger records will be restored.`)) {
+    if (!window.confirm(`Are you sure you want to restore records for ${gmailRestoreEmail}? All inventory devices, sales invoices, and customer Receivable ledger records will be restored.`)) {
       return;
     }
     setIsRestoringGmail(true);
@@ -289,6 +291,13 @@ export const SettingsView: React.FC = () => {
       {/* Settings Section Navigation Pills */}
       <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
         <a
+          href="#section-theme-mode"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#141724] hover:bg-[#1b2030] text-slate-300 text-xs font-semibold border border-slate-800 transition-colors whitespace-nowrap"
+        >
+          {isLightMode ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-indigo-400" />}
+          <span>Theme Mode</span>
+        </a>
+        <a
           href="#section-shop-info"
           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#141724] hover:bg-[#1b2030] text-slate-300 text-xs font-semibold border border-slate-800 transition-colors whitespace-nowrap"
         >
@@ -316,6 +325,135 @@ export const SettingsView: React.FC = () => {
           <FileSpreadsheet className="w-3.5 h-3.5 text-amber-400" />
           <span>Sheets & Backup</span>
         </a>
+      </div>
+
+      {/* Store Interface Theme Switcher (Dark Mode / Light Mode) */}
+      <div id="section-theme-mode" className="bg-[#12151E] p-5 rounded-2xl border border-slate-800/90 shadow-sm space-y-4 scroll-mt-20">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+          <div className="flex items-center gap-3">
+            <div className={`p-2.5 rounded-xl border ${
+              isLightMode
+                ? 'bg-amber-950/60 text-amber-400 border-amber-700/50'
+                : 'bg-indigo-950/60 text-indigo-400 border-indigo-700/50'
+            }`}>
+              {isLightMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+            </div>
+            <div>
+              <h3 className="font-bold text-white uppercase text-xs tracking-wider flex items-center gap-2">
+                <span>Store Interface Theme (Dark / Light Mode)</span>
+              </h3>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Toggle between the dark store interface and bright daylight mode. Changes apply immediately and are saved automatically.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            id="btn-toggle-store-theme"
+            onClick={toggleThemeMode}
+            role="switch"
+            aria-checked={isLightMode}
+            className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-[#171B26] hover:bg-[#1D2230] border border-slate-700/80 text-xs font-bold text-white cursor-pointer transition-all shrink-0 self-start sm:self-auto"
+          >
+            <Moon className={`w-3.5 h-3.5 ${!isLightMode ? 'text-indigo-400' : 'text-slate-500'}`} />
+            <span className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+              isLightMode ? 'bg-amber-500' : 'bg-indigo-600'
+            }`}>
+              <span className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
+                isLightMode ? 'translate-x-4.5' : 'translate-x-1'
+              }`} />
+            </span>
+            <Sun className={`w-3.5 h-3.5 ${isLightMode ? 'text-amber-400' : 'text-slate-500'}`} />
+            <span className="ml-0.5">{isLightMode ? 'Light Mode' : 'Dark Mode'}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {/* Dark Mode Option */}
+          <button
+            type="button"
+            id="btn-select-dark-mode"
+            onClick={() => {
+              if (isLightMode) toggleThemeMode();
+            }}
+            className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
+              !isLightMode
+                ? 'border-indigo-500 bg-indigo-950/40 ring-2 ring-indigo-500/40 shadow-md'
+                : 'border-slate-800 bg-[#161924] hover:border-slate-700'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <div
+                className="w-11 h-9 rounded-lg border flex flex-col justify-between p-1.5 shrink-0"
+                style={{ backgroundColor: '#0A0B0E', borderColor: '#334155' }}
+              >
+                <div className="h-1.5 w-6 rounded" style={{ backgroundColor: '#6366f1' }}></div>
+                <div className="flex gap-1">
+                  <div className="h-1.5 w-3 rounded" style={{ backgroundColor: '#475569' }}></div>
+                  <div className="h-1.5 w-4 rounded" style={{ backgroundColor: '#334155' }}></div>
+                </div>
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <Moon className="w-3.5 h-3.5 text-indigo-400" />
+                  <span>Dark Mode</span>
+                </div>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Low-glare charcoal UI for indoor counters &amp; night use.
+                </p>
+              </div>
+            </div>
+            {!isLightMode ? (
+              <span className="w-5 h-5 rounded-full bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                <Check className="w-3 h-3" />
+              </span>
+            ) : (
+              <span className="w-4 h-4 rounded-full border border-slate-600 shrink-0" />
+            )}
+          </button>
+
+          {/* Light Mode Option */}
+          <button
+            type="button"
+            id="btn-select-light-mode"
+            onClick={() => setTextColorTheme('light')}
+            className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-3 ${
+              isLightMode
+                ? 'border-amber-500 bg-amber-950/30 ring-2 ring-amber-500/40 shadow-md'
+                : 'border-slate-800 bg-[#161924] hover:border-slate-700'
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <div
+                className="w-11 h-9 rounded-lg border flex flex-col justify-between p-1.5 shrink-0"
+                style={{ backgroundColor: '#f1f5f9', borderColor: '#cbd5e1' }}
+              >
+                <div className="h-1.5 w-6 rounded" style={{ backgroundColor: '#2563eb' }}></div>
+                <div className="flex gap-1">
+                  <div className="h-1.5 w-3 rounded" style={{ backgroundColor: '#94a3b8' }}></div>
+                  <div className="h-1.5 w-4 rounded" style={{ backgroundColor: '#cbd5e1' }}></div>
+                </div>
+              </div>
+              <div>
+                <div className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <Sun className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Light Mode</span>
+                </div>
+                <p className="text-[11px] text-slate-400 mt-0.5">
+                  Clean white &amp; slate daylight interface for bright shops.
+                </p>
+              </div>
+            </div>
+            {isLightMode ? (
+              <span className="w-5 h-5 rounded-full bg-amber-600 text-white flex items-center justify-center shrink-0">
+                <Check className="w-3 h-3" />
+              </span>
+            ) : (
+              <span className="w-4 h-4 rounded-full border border-slate-600 shrink-0" />
+            )}
+          </button>
+        </div>
       </div>
 
       <form onSubmit={handleSave} className="space-y-5">
@@ -973,7 +1111,7 @@ export const SettingsView: React.FC = () => {
             <div className="space-y-0.5">
               <span className="font-bold text-emerald-300">Data Preservation Shield Active:</span>
               <p className="text-[11px] text-slate-300 leading-relaxed">
-                Every alteration in the store (adding devices, making sales, Khata customer payments) is continuously auto-saved. When the app is altered or updated, your existing data is <b>safeguarded in a permanent multi-layer vault and will never be deleted or overwritten with sample data</b>.
+                Every alteration in the store (adding devices, making sales, Receivable customer payments) is continuously auto-saved. When the app is altered or updated, your existing data is <b>safeguarded in a permanent multi-layer vault and will never be deleted or overwritten with sample data</b>.
               </p>
             </div>
           </div>
@@ -1057,7 +1195,7 @@ export const SettingsView: React.FC = () => {
                 <span>Current Active Data:</span>
                 <span className="text-white font-semibold">{inventory.length} Devices</span>
                 <span className="text-white font-semibold">{sales.length} Sales</span>
-                <span className="text-white font-semibold">{customers.length} Customers/Khata</span>
+                <span className="text-white font-semibold">{customers.length} Customers/Receivable</span>
               </div>
               <span className="font-mono text-cyan-400 text-[10px]">
                 Active ID: {gmailRestoreEmail}
@@ -1162,7 +1300,7 @@ export const SettingsView: React.FC = () => {
               <h4 className="text-xs font-bold text-white uppercase tracking-wider">Complete Shop All-in-One Master PDF</h4>
             </div>
             <p className="text-xs text-slate-300">
-              Downloads all inventory, IMEIs, sales invoices, customer khata ledger, and used intakes compiled in a single PDF document.
+              Downloads all inventory, IMEIs, sales invoices, customer receivable ledger, and used intakes compiled in a single PDF document.
             </p>
           </div>
           <button

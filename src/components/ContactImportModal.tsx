@@ -269,7 +269,7 @@ export const ContactImportModal: React.FC = () => {
             </div>
             <div>
               <h2 className="text-lg font-bold text-slate-100 flex items-center gap-2">
-                Import Phone Contacts & Khata
+                Import Phone Contacts & Receivable
               </h2>
               <p className="text-xs text-slate-400 mt-0.5">
                 Access phone address book, upload vCards (.vcf), or bulk paste customers with receivable/payable balances
@@ -363,7 +363,7 @@ export const ContactImportModal: React.FC = () => {
                   Select Contacts Directly from Your Phone
                 </h3>
                 <p className="text-xs text-slate-400 mt-1">
-                  Access your Android, iPhone (via PWA), or mobile browser contacts to instantly import names and phone numbers into your Mobile Shop CRM & Khata.
+                  Access your Android, iPhone (via PWA), or mobile browser contacts to instantly import names and phone numbers into your Mobile Shop CRM & Receivable.
                 </p>
               </div>
 

@@ -140,8 +140,6 @@ export const exportCompleteShopWorkbook = (
     'Device ID': u.id,
     'Brand': u.brand,
     'Model': u.model,
-    'Storage': u.storage,
-    'Color': u.color,
     'Condition Grade': u.conditionGrade || 'Used',
     'Battery Health (%)': u.batteryHealth ? `${u.batteryHealth}%` : 'N/A',
     'Screen Condition': u.screenCondition || 'Original',

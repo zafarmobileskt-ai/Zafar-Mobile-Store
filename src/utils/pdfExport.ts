@@ -61,7 +61,7 @@ const getCustomerBalance = (customer: Customer): number => {
  *  2. Executive Financial & Stock KPI Summary
  *  3. Complete Inventory Directory (Brand, Model, Specs, IMEIs, Status, Prices)
  *  4. Complete Sales & Invoices Records (Invoice#, Customer, Phone, Amount, Profit)
- *  5. Complete Customer Directory & Khata / Udhar Ledger (Balances & Dues)
+ *  5. Complete Customer Directory & Receivable / Udhar Ledger (Balances & Dues)
  *  6. Used Phone Purchases & Trade-Ins (Intake / Seller Info)
  */
 export const exportCompleteShopPDF = (
@@ -193,7 +193,7 @@ export const exportCompleteShopPDF = (
   const marginPct = totalSalesRevenue > 0 ? ((totalNetProfit / totalSalesRevenue) * 100).toFixed(1) : '0';
   doc.text(`Overall Margin: ${marginPct}%`, 14 + cardWidth * 2 + 6, currentY + 25);
 
-  // Card 4: Customers & Khata Receivables
+  // Card 4: Customers & Receivables
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8);
   doc.setTextColor(100, 116, 139);
@@ -329,14 +329,14 @@ export const exportCompleteShopPDF = (
     margin: { left: 14, right: 14 },
   });
 
-  // ================= SECTION 3: CUSTOMERS & KHATA LEDGER =================
+  // ================= SECTION 3: CUSTOMERS & RECEIVABLE LEDGER =================
   doc.addPage('a4', 'landscape');
   currentY = 20;
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(12);
   doc.setTextColor(15, 23, 42);
-  doc.text('3. Customer Khata & Accounts Directory', 14, currentY);
+  doc.text('3. Customer Receivable & Accounts Directory', 14, currentY);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(100, 116, 139);
@@ -371,7 +371,7 @@ export const exportCompleteShopPDF = (
 
   autoTable(doc, {
     startY: currentY + 4,
-    head: [['#', 'Customer Name', 'Phone', 'CNIC / Gov ID', 'Address / City', 'Purchases', 'Total Spent', 'Khata Balance', 'Notes']],
+    head: [['#', 'Customer Name', 'Phone', 'CNIC / Gov ID', 'Address / City', 'Purchases', 'Total Spent', 'Receivable Balance', 'Notes']],
     body: customersBody,
     theme: 'grid',
     headStyles: {

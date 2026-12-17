@@ -23,7 +23,8 @@ import {
   CloudOff,
   AlertTriangle,
   Layers,
-  Users
+  Users,
+  ArrowLeft
 } from 'lucide-react';
 import { 
   googleSignIn, 
@@ -215,8 +216,17 @@ export const BackupExportModal: React.FC = () => {
       <div className="bg-[#12151E] border border-slate-700/80 rounded-2xl w-full max-w-3xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden text-slate-200">
         
         {/* Modal Header */}
-        <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-[#161924]">
+        <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between bg-[#161924] gap-2">
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setIsBackupModalOpen(false)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#1D2230] hover:bg-[#252B3D] text-slate-200 hover:text-white border border-slate-700/80 text-xs font-bold transition-colors cursor-pointer shrink-0"
+              title="Go Back"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
             <div className="p-2.5 bg-rose-950/80 border border-rose-700/60 rounded-xl text-rose-400">
               <FileText className="w-5 h-5" />
             </div>
@@ -413,7 +423,7 @@ export const BackupExportModal: React.FC = () => {
                         <Users className="w-4 h-4" />
                       </div>
                       <div>
-                        <b className="text-white block">3. Customer Directory & Khata Ledger</b>
+                        <b className="text-white block">3. Customer Directory & Receivable Ledger</b>
                         <span className="text-[11px] text-slate-400">{customers.length} customer profiles with net balances, receivables (udhar), and contact numbers.</span>
                       </div>
                     </div>

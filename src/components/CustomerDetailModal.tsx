@@ -32,7 +32,8 @@ import {
   CheckCircle2,
   Share2,
   Copy,
-  Check
+  Check,
+  ArrowLeft
 } from 'lucide-react';
 import { useShop } from '../context/ShopContext';
 import { Customer, ManualPurchaseLog, SaleRecord, MobileItem, CustomerLedgerEntry } from '../types/mobile';
@@ -268,13 +269,24 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
         
         {/* Modal Header */}
         <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950 text-white p-5 sm:p-6 relative">
-          <button
-            id="close-customer-modal-btn"
-            onClick={onClose}
-            className="absolute top-4 right-4 p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-full transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center justify-between mb-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/20 text-xs font-bold transition-colors cursor-pointer"
+              title="Back to Customers & Receivable"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
+            <button
+              id="close-customer-modal-btn"
+              onClick={onClose}
+              className="p-2 text-slate-400 hover:text-white hover:bg-white/10 rounded-full transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3.5">
@@ -459,7 +471,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
             }`}
           >
             <BookOpen className="w-4 h-4" />
-            <span>Credit / Debit Ledger (Khata)</span>
+            <span>Credit / Debit Ledger (Receivable)</span>
             <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-bold">
               {ledgerEntries.length}
             </span>
@@ -650,7 +662,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
                   <BookOpen className="w-10 h-10 text-slate-400 mx-auto" />
                   <div className="font-bold text-slate-800 text-sm">No Ledger Records Found</div>
                   <p className="text-xs text-slate-500 max-w-md mx-auto">
-                    Record credit sales (Lene Hain), customer partial payments, or advance deposits to maintain an accurate digital Khata for this customer.
+                    Record credit sales (Lene Hain), customer partial payments, or advance deposits to maintain an accurate digital Receivable ledger for this customer.
                   </p>
                   <div className="flex items-center justify-center gap-3 pt-2">
                     <button
@@ -811,7 +823,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
 
                 <div className="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
                   <div className="flex items-center justify-between text-slate-500 text-xs font-medium mb-1">
-                    <span>Khata Net Balance</span>
+                    <span>Receivable Net Balance</span>
                     <Wallet className="w-4 h-4 text-amber-500" />
                   </div>
                   <div className="text-lg font-bold text-slate-900">{ledgerStatus.shortBadge}</div>
@@ -860,11 +872,11 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
                   </div>
                 </div>
 
-                {/* Quick Khata Summary */}
+                {/* Quick Receivable Summary */}
                 <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
                     <Wallet className="w-4 h-4 text-indigo-500" />
-                    <span>Customer Khata & Balance</span>
+                    <span>Customer Receivable & Balance</span>
                   </h3>
 
                   <div className="space-y-2.5 text-xs sm:text-sm">
@@ -892,7 +904,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
                       onClick={() => setActiveSubTab('khata')}
                       className="w-full py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs rounded-lg transition-colors text-center"
                     >
-                      Open Full Customer Khata Statement →
+                      Open Full Customer Receivable Statement →
                     </button>
                   </div>
                 </div>
@@ -1581,7 +1593,7 @@ export const CustomerDetailModal: React.FC<CustomerDetailModalProps> = ({
                 <div>
                   <h4 className="font-bold text-sm flex items-center gap-1.5">
                     <Calendar className="w-4 h-4 text-indigo-400" />
-                    <span>Edit Khata Entry & Save Date</span>
+                    <span>Edit Receivable Entry & Save Date</span>
                   </h4>
                   <p className="text-[11px] text-slate-400 font-mono mt-0.5">ID: {editingLedgerEntry.id}</p>
                 </div>

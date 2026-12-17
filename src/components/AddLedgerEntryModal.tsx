@@ -220,12 +220,14 @@ export const AddLedgerEntryModal: React.FC = () => {
       }
     });
 
-    if (!q) return list;
+    if (!q) return [];
 
-    return list.filter((c) => 
-      c.name.toLowerCase().includes(q) || 
-      c.phone.includes(q)
-    );
+    return list
+      .filter((c) => 
+        c.name.toLowerCase().includes(q) || 
+        c.phone.includes(q)
+      )
+      .slice(0, 15);
   }, [customers, vcfContacts, contactListSearch]);
 
   // Central contact selection handler: selects existing customer or auto-creates one
@@ -257,7 +259,7 @@ export const AddLedgerEntryModal: React.FC = () => {
       const created = addCustomer({
         name: contact.name.trim() || 'Valued Customer',
         phone: contact.phone.trim(),
-        tags: ['Phone Contact', 'Credit / Khata Account'],
+        tags: ['Phone Contact', 'Credit / Receivable Account'],
         preferences: { preferredBrands: [], whatsappAlerts: true },
         ledgerEntries: [],
       });
@@ -335,7 +337,7 @@ export const AddLedgerEntryModal: React.FC = () => {
         setContactListTab('vcard');
         setContactAccessMessage({
           type: 'success',
-          text: `Found ${parsed.length} contact(s) in "${file.name}". Tap any contact to select for Khata entry.`
+          text: `Found ${parsed.length} contact(s) in "${file.name}". Tap any contact to select for Receivable entry.`
         });
       } catch (err) {
         setContactAccessMessage({
@@ -384,12 +386,12 @@ export const AddLedgerEntryModal: React.FC = () => {
         name: newName.trim(),
         phone: newPhone.trim(),
         cnicOrGovId: newCnic.trim() || undefined,
-        tags: ['Credit / Khata Account'],
+        tags: ['Credit / Receivable Account'],
         openingBalance: hasOpening ? {
           amount: numOpening,
           type: newOpeningType as 'receivable' | 'payable',
           date: newOpeningDate ? new Date(newOpeningDate).toISOString() : now,
-          notes: 'Opening balance created during Khata Entry',
+          notes: 'Opening balance created during Receivable Entry',
         } : undefined,
         ledgerEntries: hasOpening ? [
           {
@@ -436,7 +438,7 @@ export const AddLedgerEntryModal: React.FC = () => {
                   Access Contact List
                 </h2>
                 <p className="text-xs text-slate-400">
-                  Pick a contact from your phone or address book for Khata entry
+                  Pick a contact from your phone or address book for Receivable entry
                 </p>
               </div>
             </div>
@@ -481,7 +483,7 @@ export const AddLedgerEntryModal: React.FC = () => {
               }`}
             >
               <Users className="w-3.5 h-3.5" />
-              <span>Contacts ({customers.length})</span>
+              <span>Search Contacts</span>
             </button>
             <button
               type="button"
@@ -534,7 +536,7 @@ export const AddLedgerEntryModal: React.FC = () => {
                   Direct Mobile Phone Contacts
                 </h3>
                 <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                  Access your phone&apos;s native address book to choose a customer with one tap for instant Khata recording.
+                  Access your phone&apos;s native address book to choose a customer with one tap for instant Receivable recording.
                 </p>
               </div>
 
@@ -608,7 +610,9 @@ export const AddLedgerEntryModal: React.FC = () => {
                   ))
                 ) : (
                   <p className="text-xs text-slate-400 text-center py-6">
-                    No contacts found. You can add one or import a .vcf file.
+                    {contactListSearch.trim()
+                      ? 'No contacts found matching your search. Try another name/phone or upload a .vcf file.'
+                      : 'Type a name or phone number above to search contacts without showing the complete contact list.'}
                   </p>
                 )}
               </div>
@@ -649,7 +653,7 @@ export const AddLedgerEntryModal: React.FC = () => {
                         </div>
                       </div>
                       <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
-                        + Khata Entry
+                        + Receivable Entry
                       </span>
                     </div>
                   ))}
@@ -691,7 +695,7 @@ export const AddLedgerEntryModal: React.FC = () => {
                   className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Select for Khata Entry</span>
+                  <span>Select for Receivable Entry</span>
                 </button>
               </div>
             </div>
@@ -732,7 +736,7 @@ export const AddLedgerEntryModal: React.FC = () => {
               </div>
               <div>
                 <h2 className="text-base sm:text-lg font-bold text-slate-100 flex items-center gap-2">
-                  Khata Entry • {isAddingNewCustomer ? 'Add Customer' : 'Select Customer'}
+                  Receivable Entry • {isAddingNewCustomer ? 'Add Customer' : 'Select Customer'}
                 </h2>
                 <p className="text-xs text-slate-400">
                   {isAddingNewCustomer 
@@ -1218,7 +1222,7 @@ export const AddLedgerEntryModal: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-lg font-bold text-slate-100">
-                  {isEditing ? 'Edit Saved Khata Entry' : entryType === 'debit' ? 'Give Credit / Add Debit' : 'Receive Payment / Add Credit'}
+                  {isEditing ? 'Edit Saved Receivable Entry' : entryType === 'debit' ? 'Give Credit / Add Debit' : 'Receive Payment / Add Credit'}
                 </h2>
                 {isEditing && (
                   <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">

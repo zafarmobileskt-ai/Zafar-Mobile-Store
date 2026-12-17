@@ -60,6 +60,9 @@ interface ShopContextType {
   settings: ShopSettings;
   activeTab: string;
   setActiveTab: (tab: string) => void;
+  previousTab: string | null;
+  goBack: () => void;
+  goBackToMainMenu: () => void;
   
   // Auto-Save & Cloud Vault
   lastAutoSaveTime: string;
@@ -455,7 +458,37 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isAutoSaving, setIsAutoSaving] = useState<boolean>(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<string>('Auto-Save Active (Protected)');
 
-  const [activeTab, setActiveTab] = useState<string>('inventory');
+  const [activeTab, setActiveTabState] = useState<string>('inventory');
+  const [previousTab, setPreviousTab] = useState<string | null>(null);
+
+  const setActiveTab = (tab: string) => {
+    setActiveTabState((current) => {
+      if (tab !== current) {
+        setPreviousTab(current);
+      }
+      return tab;
+    });
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const goBackToMainMenu = () => {
+    setActiveTab('inventory');
+  };
+
+  const goBack = () => {
+    if (previousTab && previousTab !== activeTab) {
+      const target = previousTab;
+      setPreviousTab(null);
+      setActiveTabState(target);
+      if (typeof window !== 'undefined') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    } else {
+      setActiveTab('inventory');
+    }
+  };
   
   // Modal states
   const [selectedDeviceForModal, setSelectedDeviceForModal] = useState<MobileItem | null>(null);
@@ -1295,7 +1328,7 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return {
         success: true,
-        message: `Successfully restored ${cleanInventory.length} devices, ${cleanSales.length} invoices, and ${cleanCustomers.length} customers/Khata records for ${targetEmail}!`,
+        message: `Successfully restored ${cleanInventory.length} devices, ${cleanSales.length} invoices, and ${cleanCustomers.length} customers/Receivable records for ${targetEmail}!`,
         counts: {
           inventory: cleanInventory.length,
           sales: cleanSales.length,
@@ -1563,6 +1596,9 @@ export const ShopProvider: React.FC<{ children: React.ReactNode }> = ({ children
         settings,
         activeTab,
         setActiveTab,
+        previousTab,
+        goBack,
+        goBackToMainMenu,
         lastAutoSaveTime,
         isAutoSaving,
         autoSaveStatus,

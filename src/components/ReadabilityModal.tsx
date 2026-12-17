@@ -71,7 +71,7 @@ export const ReadabilityModal: React.FC<ReadabilityModalProps> = ({ isOpen, onCl
 
   const languagesList: { id: Language; label: string; sub: string }[] = [
     { id: 'en', label: 'English', sub: 'Standard International English' },
-    { id: 'ur', label: 'اردو', sub: 'اردو زبان (موبائل اسٹاک اور کھاتہ)' },
+    { id: 'ur', label: 'اردو', sub: 'اردو زبان (موبائل اسٹاک اور وصولی)' },
     { id: 'roman', label: 'Roman Urdu', sub: 'Aasan Urdu (Mobile Market Roman Alfaz)' }
   ];
 

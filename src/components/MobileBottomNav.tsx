@@ -45,7 +45,7 @@ export const MobileBottomNav: React.FC = () => {
     },
     { 
       id: 'customers', 
-      label: 'Khata', 
+      label: 'Receivable', 
       icon: Users, 
       badge: customers.length,
       activeColor: 'text-purple-400 bg-purple-500/15' 

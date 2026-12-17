@@ -35,9 +35,9 @@ export const translations: Translations = {
     roman: 'Tamam Bills / Raseedain'
   },
   customers: {
-    en: 'Customer Khata',
-    ur: 'گاہک اور کھاتہ',
-    roman: 'Customer Khata & Udhar'
+    en: 'Customers & Receivable',
+    ur: 'گاہک اور وصولی',
+    roman: 'Customers & Receivable'
   },
   analytics: {
     en: 'Profit & Reports',
@@ -64,12 +64,12 @@ export const translations: Translations = {
   netProfit: {
     en: 'Net Shop Profit',
     ur: 'خالص بچت منافع',
-    roman: 'Asal Khata Munafa'
+    roman: 'Asal Net Munafa'
   },
   customerUdhar: {
-    en: 'Customer Khata Dues',
+    en: 'Customer Receivable Dues',
     ur: 'گاہکوں کا بقایا ادھار',
-    roman: 'Customer Baqi Udhar'
+    roman: 'Customer Baqi Receivable'
   },
 
   // Actions
@@ -178,6 +178,8 @@ export const translations: Translations = {
 interface ThemeLanguageContextType {
   textColorTheme: TextColorTheme;
   setTextColorTheme: (theme: TextColorTheme) => void;
+  isLightMode: boolean;
+  toggleThemeMode: () => void;
   textSize: TextSize;
   setTextSize: (size: TextSize) => void;
   language: Language;
@@ -188,12 +190,21 @@ interface ThemeLanguageContextType {
 const ThemeLanguageContext = createContext<ThemeLanguageContextType | undefined>(undefined);
 
 const THEME_KEY = 'zafar_text_color_theme_v1';
+const LAST_DARK_THEME_KEY = 'zafar_last_dark_theme_v1';
 const TEXT_SIZE_KEY = 'zafar_text_size_v1';
 const LANG_KEY = 'zafar_language_v1';
 
 export const ThemeLanguageProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [textColorTheme, setTextColorThemeState] = useState<TextColorTheme>(() => {
     return (localStorage.getItem(THEME_KEY) as TextColorTheme) || 'high-contrast';
+  });
+
+  const [lastDarkTheme, setLastDarkTheme] = useState<Exclude<TextColorTheme, 'light'>>(() => {
+    const saved = localStorage.getItem(LAST_DARK_THEME_KEY);
+    if (saved === 'amber' || saved === 'emerald' || saved === 'high-contrast') {
+      return saved;
+    }
+    return 'high-contrast';
   });
 
   const [textSize, setTextSizeState] = useState<TextSize>(() => {
@@ -207,6 +218,20 @@ export const ThemeLanguageProvider: React.FC<{ children: ReactNode }> = ({ child
   const setTextColorTheme = (theme: TextColorTheme) => {
     setTextColorThemeState(theme);
     localStorage.setItem(THEME_KEY, theme);
+    if (theme !== 'light') {
+      setLastDarkTheme(theme);
+      localStorage.setItem(LAST_DARK_THEME_KEY, theme);
+    }
+  };
+
+  const isLightMode = textColorTheme === 'light';
+
+  const toggleThemeMode = () => {
+    if (textColorTheme === 'light') {
+      setTextColorTheme(lastDarkTheme || 'high-contrast');
+    } else {
+      setTextColorTheme('light');
+    }
   };
 
   const setTextSize = (size: TextSize) => {
@@ -253,6 +278,8 @@ export const ThemeLanguageProvider: React.FC<{ children: ReactNode }> = ({ child
       value={{
         textColorTheme,
         setTextColorTheme,
+        isLightMode,
+        toggleThemeMode,
         textSize,
         setTextSize,
         language,

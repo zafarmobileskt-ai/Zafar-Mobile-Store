@@ -309,7 +309,7 @@ app.get('/api/download-zip', async (req, res) => {
     if (!fs.existsSync(path.join(rootDir, 'README.md'))) {
       rootFolder.file(
         'README.md',
-        `# ZAFAR MOBILE STORE - Mobile Inventory, POS & Khata System
+        `# ZAFAR MOBILE STORE - Mobile Inventory, POS & Receivable System
 
 ## Quick Start (Local PC)
 1. Install Node.js (v18+ or v20+)
@@ -369,7 +369,7 @@ app.post('/api/gemini/chat', async (req, res) => {
     const systemInstruction = `You are the AI Voice & Store Assistant for "${settings.shopName || 'ZAFAR MOBILE STORE'}", a professional mobile retail shop.
 Shop stats: ${inventory.length} phones in stock, ${sales.length} sales invoices, ${customers.length} registered customers.
 Recent stock sample: ${stockSummary || 'Various phones in stock'}.
-Help the shopkeeper and customers with inventory inquiries, mobile specs, IMEI police verification rules, customer Khata balances, and sales advice in Urdu, English, or Roman Urdu.
+Help the shopkeeper and customers with inventory inquiries, mobile specs, IMEI police verification rules, customer Receivable balances, and sales advice in Urdu, English, or Roman Urdu.
 Keep your answers concise, practical, and polite.`;
 
     const chatContents = history && Array.isArray(history) && history.length > 0
@@ -424,7 +424,7 @@ Current Shop Data:
 - Recent inventory sample: ${recentPhones || 'Samsung, iPhone, Vivo, Xiaomi phones'}
 - Total sales invoices: ${sales.length}
 - Registered customers: ${customers.length}
-Help the user with stock checks, phone prices, IMEI safety verification, warranty details, customer Khata ledger inquiries, and general retail mobile store assistance.
+Help the user with stock checks, phone prices, IMEI safety verification, warranty details, customer Receivable ledger inquiries, and general retail mobile store assistance.
 Keep your spoken responses natural, concise, and direct for real-time audio.`;
 
   let session: any = null;

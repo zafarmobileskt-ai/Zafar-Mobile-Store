@@ -28,10 +28,23 @@ import { LoginModal } from './components/LoginModal';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { VoiceAssistantModal } from './components/VoiceAssistantModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { ArrowLeft, Home } from 'lucide-react';
+
+const TAB_TITLES: Record<string, string> = {
+  inventory: 'Main Menu (Stock)',
+  intake: 'Buy Used Intake',
+  invoices: 'POS & Invoices',
+  customers: 'Customers & Receivable',
+  analytics: 'Profit & Reports',
+  settings: 'Shop Settings',
+};
 
 const ShopContent: React.FC = () => {
   const { 
     activeTab, 
+    previousTab,
+    goBack,
+    goBackToMainMenu,
     setIsImeiSearchOpen, 
     settings,
     isAddCustomerModalOpen,
@@ -58,7 +71,49 @@ const ShopContent: React.FC = () => {
       <Header />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-8">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-24 md:pb-8">
+        {/* Back to Main Menu Bar on newly opened pages */}
+        {activeTab !== 'inventory' && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 bg-[#12151E] px-3.5 py-2.5 rounded-xl border border-slate-800/90 shadow-xs print:hidden">
+            <div className="flex items-center gap-2 flex-wrap">
+              <button
+                type="button"
+                id="btn-back-to-main-menu"
+                onClick={goBackToMainMenu}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <Home className="w-3.5 h-3.5" />
+                <span>Back to Main Menu</span>
+              </button>
+
+              {previousTab && previousTab !== 'inventory' && previousTab !== activeTab && (
+                <button
+                  type="button"
+                  id="btn-back-previous-page"
+                  onClick={goBack}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#171B26] hover:bg-[#1D2230] text-slate-300 hover:text-white border border-slate-700/80 text-xs font-semibold transition-all cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to {TAB_TITLES[previousTab] || 'Previous'}</span>
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-1.5 text-xs text-slate-400">
+              <button
+                type="button"
+                onClick={goBackToMainMenu}
+                className="hover:text-blue-400 transition-colors cursor-pointer font-medium"
+              >
+                Main Menu
+              </button>
+              <span>/</span>
+              <span className="font-bold text-slate-200">{TAB_TITLES[activeTab] || activeTab}</span>
+            </div>
+          </div>
+        )}
+
         {activeTab === 'inventory' && <InventoryView />}
         {activeTab === 'intake' && <BuyUsedMobileView />}
         {activeTab === 'invoices' && <InvoicesView />}

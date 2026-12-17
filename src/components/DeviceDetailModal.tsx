@@ -20,7 +20,8 @@ import {
   ShoppingBag,
   Trash2,
   Edit,
-  Printer
+  Printer,
+  ArrowLeft
 } from 'lucide-react';
 
 export const DeviceDetailModal: React.FC = () => {
@@ -91,8 +92,17 @@ export const DeviceDetailModal: React.FC = () => {
       <div className="bg-[#12151E] rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-800">
         
         {/* Header */}
-        <div className="bg-[#0B0D14] text-white px-5 py-4 flex items-start justify-between border-b border-slate-800">
+        <div className="bg-[#0B0D14] text-white px-5 py-4 flex items-start justify-between border-b border-slate-800 gap-3">
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSelectedDeviceForModal(null)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#171B26] hover:bg-[#1E2435] text-slate-200 hover:text-white border border-slate-700/80 text-xs font-bold transition-colors cursor-pointer shrink-0"
+              title="Go Back"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
             <div className={`p-2.5 rounded-xl ${item.deviceType === 'new' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30'}`}>
               <Smartphone className="w-6 h-6" />
             </div>

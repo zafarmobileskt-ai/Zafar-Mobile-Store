@@ -21,7 +21,8 @@ import {
   Calendar,
   Wallet,
   Search,
-  RotateCcw
+  RotateCcw,
+  ArrowLeft
 } from 'lucide-react';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
 
@@ -256,14 +257,23 @@ export const PosCheckoutModal: React.FC = () => {
       <div className="bg-[#12151E] rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-800">
         
         {/* Header */}
-        <div className="bg-[#0B0D14] text-white px-5 py-4 flex items-center justify-between border-b border-slate-800">
+        <div className="bg-[#0B0D14] text-white px-5 py-4 flex items-center justify-between border-b border-slate-800 gap-2">
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleClose}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#171B26] hover:bg-[#1E2435] text-slate-200 hover:text-white border border-slate-700/80 text-xs font-bold transition-colors cursor-pointer shrink-0"
+              title="Go Back"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
             <div className="p-2 bg-emerald-600 rounded-lg text-white">
               <ShoppingBag className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-base sm:text-lg font-bold text-white">Point of Sale (POS) & Checkout</h2>
-              <p className="text-xs text-slate-400">Generate customer invoice, handle cash / Udhar Khata & process trade-in</p>
+              <p className="text-xs text-slate-400">Generate customer invoice, handle cash / Receivable & process trade-in</p>
             </div>
           </div>
           <button
@@ -342,7 +352,7 @@ export const PosCheckoutModal: React.FC = () => {
           {/* Section 2: Pricing, Discount & Margin */}
           <div className="bg-[#0E1B17] p-4 rounded-xl border border-emerald-900/60 space-y-3">
             <h3 className="font-bold text-emerald-300 uppercase tracking-wider text-[11px]">
-              2. Selling Price, Date & Khata Terms ({settings.currencySymbol})
+              2. Selling Price, Date & Receivable Terms ({settings.currencySymbol})
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -403,15 +413,15 @@ export const PosCheckoutModal: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium text-slate-300 mb-1">Payment Term (Khata)</label>
+                <label className="block text-[11px] font-medium text-slate-300 mb-1">Payment Term (Receivable)</label>
                 <select
                   value={paymentType}
                   onChange={(e) => setPaymentType(e.target.value as any)}
                   className="w-full px-3 py-2 bg-[#08130F] border border-slate-700 rounded-lg text-xs text-white font-bold focus:ring-2 focus:ring-emerald-500 outline-none"
                 >
                   <option value="full">Full Payment Paid Now</option>
-                  <option value="partial">Partial Payment (Remaining Udhar/Khata)</option>
-                  <option value="credit">100% Credit Sale (Full Udhar / Lene Hain)</option>
+                  <option value="partial">Partial Payment (Remaining Receivable)</option>
+                  <option value="credit">100% Credit Sale (Full Receivable / Lene Hain)</option>
                 </select>
               </div>
             </div>
@@ -453,7 +463,7 @@ export const PosCheckoutModal: React.FC = () => {
             {paymentType === 'credit' && (
               <div className="p-3 bg-amber-950/40 rounded-lg border border-amber-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-fade-in">
                 <div>
-                  <span className="font-bold text-amber-300 text-xs">Full Amount {formatCurrency(netPayable)} added to Customer Khata</span>
+                  <span className="font-bold text-amber-300 text-xs">Full Amount {formatCurrency(netPayable)} added to Customer Receivable</span>
                   <span className="text-[10px] text-amber-400/80 block">Customer will owe this full amount. A debit entry will be created automatically.</span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -597,7 +607,7 @@ export const PosCheckoutModal: React.FC = () => {
           <div className="bg-[#171B26] p-4 rounded-xl border border-slate-700/60 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <h3 className="font-bold text-slate-200 uppercase tracking-wider text-[11px] flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-slate-400" /> 3. Customer Information (For Invoice & Khata)
+                <User className="w-3.5 h-3.5 text-slate-400" /> 3. Customer Information (For Invoice & Receivable)
               </h3>
               
               {/* Existing Customer Search & Quick Add */}
@@ -796,7 +806,7 @@ export const PosCheckoutModal: React.FC = () => {
                 <span className="text-2xl font-black text-emerald-400">{formatCurrency(netPayable)}</span>
                 {unpaidDebt > 0 && (
                   <span className="text-xs font-bold text-amber-400 bg-amber-950/80 px-2 py-0.5 rounded border border-amber-700/60">
-                    Khata Debt: {formatCurrency(unpaidDebt)}
+                    Receivable Debt: {formatCurrency(unpaidDebt)}
                   </span>
                 )}
               </div>

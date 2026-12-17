@@ -665,7 +665,7 @@ export const VoiceAssistantModal: React.FC = () => {
           {[
             'How many phones in stock?',
             'What is our total revenue today?',
-            'Who has pending Khata balance?',
+            'Who has pending Receivable balance?',
             'Explain used phone intake rules'
           ].map((prompt, idx) => (
             <button

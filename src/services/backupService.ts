@@ -62,7 +62,7 @@ export const validateBackupData = (data: any): { isValid: boolean; reason?: stri
   }
 
   if (!Array.isArray(data.customers)) {
-    return { isValid: false, reason: 'Missing customer/khata records array in backup data.' };
+    return { isValid: false, reason: 'Missing customer/receivable records array in backup data.' };
   }
 
   if (!data.settings || typeof data.settings !== 'object') {

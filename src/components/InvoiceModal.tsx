@@ -17,7 +17,8 @@ import {
   RotateCcw,
   Check,
   AlertCircle,
-  User
+  User,
+  ArrowLeft
 } from 'lucide-react';
 
 export const InvoiceModal: React.FC = () => {
@@ -181,8 +182,17 @@ export const InvoiceModal: React.FC = () => {
       <div className="bg-[#12151E] rounded-2xl shadow-2xl max-w-3xl w-full overflow-hidden border border-slate-800 print:border-none print:shadow-none print:bg-white">
         
         {/* Modal Toolbar (Hidden during Print) */}
-        <div className="bg-[#0B0D14] text-white px-5 py-3.5 flex items-center justify-between border-b border-slate-800 print:hidden">
-          <div className="flex items-center gap-2">
+        <div className="bg-[#0B0D14] text-white px-5 py-3.5 flex items-center justify-between border-b border-slate-800 print:hidden gap-2">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setSelectedInvoiceForModal(null)}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#171B26] hover:bg-[#1E2435] text-slate-200 hover:text-white border border-slate-700/80 text-xs font-bold transition-colors cursor-pointer shrink-0"
+              title="Go Back"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back</span>
+            </button>
             <span className="font-bold text-sm">Sale Invoice & Warranty Certificate</span>
             <span className="font-mono text-xs text-slate-400">({invoice.invoiceNumber})</span>
             {fullSaveSuccess && (
@@ -347,7 +357,7 @@ export const InvoiceModal: React.FC = () => {
                   <option value="JazzCash">JazzCash</option>
                   <option value="Debit / Credit Card">Debit / Credit Card</option>
                   <option value="Partial / Split">Partial / Split</option>
-                  <option value="Full Credit (Khata)">Full Credit (Khata)</option>
+                  <option value="Full Credit (Receivable)">Full Credit (Receivable)</option>
                   <option value="Trade-In Balance">Trade-In Balance</option>
                 </select>
               </div>

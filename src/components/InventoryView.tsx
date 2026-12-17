@@ -31,7 +31,8 @@ import {
   Copy,
   Check,
   Boxes,
-  History
+  History,
+  ArrowLeft
 } from 'lucide-react';
 import { BarcodeScannerModal } from './BarcodeScannerModal';
 
@@ -143,8 +144,8 @@ export const InventoryView: React.FC = () => {
       // Brand
       if (brandFilter !== 'all' && item.brand !== brandFilter) return false;
 
-      // Storage
-      if (storageFilter !== 'all' && item.storage !== storageFilter) return false;
+      // Storage (applies to standard inventory view only)
+      if (viewCategory !== 'purchases' && storageFilter !== 'all' && item.storage !== storageFilter) return false;
 
       // Search Query
       if (searchQuery.trim()) {
@@ -286,11 +287,24 @@ export const InventoryView: React.FC = () => {
         {/* Informative notice: Sale does NOT affect purchase entry */}
         <div className="flex items-center gap-2 px-2 text-xs">
           {viewCategory === 'purchases' ? (
-            <div className="flex items-center gap-2 bg-indigo-950/60 border border-indigo-700/60 px-3 py-1.5 rounded-lg text-indigo-200 font-medium">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>
-                <strong>Separate Purchase Register Active:</strong> Original purchase price, seller/supplier details & intake records remain 100% intact and unaffected by sales.
-              </span>
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-indigo-950/60 border border-indigo-700/60 px-3 py-1.5 rounded-lg text-indigo-200 font-medium w-full">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <span>
+                  <strong>Separate Purchase Register Active:</strong> Original purchase price, seller/supplier details & intake records remain 100% intact and unaffected by sales.
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setViewCategory('inventory');
+                  setStatusFilter('in_stock');
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-bold transition-colors cursor-pointer shrink-0"
+              >
+                <ArrowLeft className="w-3 h-3" />
+                <span>Back to Main Menu</span>
+              </button>
             </div>
           ) : (
             <div className="flex items-center gap-2 text-slate-400 text-xs">
@@ -698,20 +712,22 @@ export const InventoryView: React.FC = () => {
             </select>
           </div>
 
-          {/* Storage Filter */}
-          <div className="flex items-center gap-1.5">
-            <span className="text-slate-400 font-medium">Storage:</span>
-            <select
-              value={storageFilter}
-              onChange={(e) => setStorageFilter(e.target.value)}
-              className="bg-[#171B26] border border-slate-700/70 rounded-md px-2.5 py-1 text-slate-200 font-medium focus:ring-1 focus:ring-blue-500 outline-none"
-            >
-              <option value="all">All Storages</option>
-              {uniqueStorages.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-          </div>
+          {/* Storage Filter (Hidden in Purchase Items Register) */}
+          {viewCategory !== 'purchases' && (
+            <div className="flex items-center gap-1.5">
+              <span className="text-slate-400 font-medium">Storage:</span>
+              <select
+                value={storageFilter}
+                onChange={(e) => setStorageFilter(e.target.value)}
+                className="bg-[#171B26] border border-slate-700/70 rounded-md px-2.5 py-1 text-slate-200 font-medium focus:ring-1 focus:ring-blue-500 outline-none"
+              >
+                <option value="all">All Storages</option>
+                {uniqueStorages.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* Sort By & Export */}
           <div className="flex items-center gap-2 ml-auto">
@@ -820,11 +836,11 @@ export const InventoryView: React.FC = () => {
                                   {item.deviceType === 'new' ? 'NEW' : 'USED'}
                                 </span>
                               </div>
-                              <div className="text-[11px] text-slate-400 font-medium">
-                                <span>{item.storage}</span>
-                                {item.color && <span> • {item.color}</span>}
-                                {item.conditionGrade && <span> • {item.conditionGrade}</span>}
-                              </div>
+                              {item.conditionGrade && (
+                                <div className="text-[11px] text-slate-400 font-medium">
+                                  <span>{item.conditionGrade}</span>
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -1199,9 +1215,17 @@ export const InventoryView: React.FC = () => {
                     {item.brand} {item.model}
                   </h4>
                   
-                  <div className="text-xs text-slate-400 font-medium mt-0.5">
-                    {item.ram ? `${item.ram} • ` : ''}{item.color}
-                  </div>
+                  {viewCategory === 'purchases' ? (
+                    item.conditionGrade && (
+                      <div className="text-xs text-slate-400 font-medium mt-0.5">
+                        {item.conditionGrade}
+                      </div>
+                    )
+                  ) : (
+                    <div className="text-xs text-slate-400 font-medium mt-0.5">
+                      {item.ram ? `${item.ram} • ` : ''}{item.color}
+                    </div>
+                  )}
 
                   {/* IMEI pill */}
                   <div className="mt-2.5 bg-[#171B26] p-2 rounded-lg border border-slate-700/60 font-mono text-[11px] text-slate-300 flex items-center justify-between">
